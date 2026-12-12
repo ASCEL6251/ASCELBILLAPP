@@ -97,10 +97,10 @@ export default function PaymentScreen() {
         <Field label="Note" value={note} onChangeText={setNote} placeholder="Optional" />
       </Screen>
 
-      <Sheet visible={picker} onClose={() => setPicker(false)} title="Choose party">
+      <Sheet visible={picker} onClose={() => setPicker(false)} title="Choose party" scroll={false}>
         <SearchBar value={q} onChangeText={setQ} placeholder="Search parties" />
         <FlatList
-          style={{ marginTop: 8, maxHeight: 420 }}
+          style={{ marginTop: 8, flexShrink: 1 }}
           data={list}
           keyExtractor={(p) => String(p.id)}
           keyboardShouldPersistTaps="handled"

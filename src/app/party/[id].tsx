@@ -104,7 +104,7 @@ export default function PartyDetail() {
       <FlatList
         data={entries}
         keyExtractor={(e) => (e.kind === 'inv' ? `i${e.inv.id}` : `p${e.id}`)}
-        contentContainerStyle={{ paddingBottom: 110 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}
         ListHeaderComponent={
           <View style={styles.card}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -127,12 +127,12 @@ export default function PartyDetail() {
             <View style={styles.actions}>
               <Pressable style={styles.action} disabled={!hasBal} onPress={() => { tap(); remind(); }}>
                 <Ionicons name="notifications-outline" size={17} color={hasBal ? colors.accent : colors.textFaint} />
-                <Text style={[styles.actionText, !hasBal && { color: colors.textFaint }]}>Send Reminder</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.actionText, !hasBal && { color: colors.textFaint }]}>Send Reminder</Text>
               </Pressable>
               <View style={styles.vr} />
               <Pressable style={styles.action} onPress={() => { tap(); statement(); }}>
                 <Ionicons name="document-text-outline" size={17} color={colors.accent} />
-                <Text style={styles.actionText}>Send Statement</Text>
+                <Text style={styles.actionText} numberOfLines={1} adjustsFontSizeToFit>Send Statement</Text>
               </Pressable>
             </View>
           </View>
@@ -162,13 +162,13 @@ export default function PartyDetail() {
       />
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 10 }]}>
         <Pressable style={[styles.btn, { backgroundColor: colors.accent }]} onPress={() => { tap(); router.push(`/payment?direction=${supplier ? 'out' : 'in'}&partyId=${party.id}`); }}>
-          <Text style={styles.btnText}>{supplier ? 'Make Payment' : 'Take Payment'}</Text>
+          <Text style={styles.btnText} numberOfLines={1} adjustsFontSizeToFit>{supplier ? 'Make Payment' : 'Take Payment'}</Text>
         </Pressable>
         <Pressable style={styles.plus} onPress={() => { tap(); setAddOpen(true); }}>
           <Ionicons name="add" size={26} color={colors.accent} />
         </Pressable>
         <Pressable style={[styles.btn, { backgroundColor: colors.accent }]} onPress={() => { tap(); router.push(`/invoice/new?type=${supplier ? 'purchase' : 'sale'}&partyId=${party.id}`); }}>
-          <Text style={styles.btnText}>{supplier ? 'Add Purchase' : 'Add Sale'}</Text>
+          <Text style={styles.btnText} numberOfLines={1} adjustsFontSizeToFit>{supplier ? 'Add Purchase' : 'Add Sale'}</Text>
         </Pressable>
       </View>
       <AddTxnSheet visible={addOpen} onClose={() => setAddOpen(false)} />
@@ -183,13 +183,13 @@ const styles = themedStyles(() => ({
   balText: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.text },
   actions: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, marginTop: 14 },
   action: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12 },
-  actionText: { fontFamily: fonts.medium, fontSize: 13, color: colors.accent },
+  actionText: { flexShrink: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.accent },
   vr: { width: StyleSheet.hairlineWidth, height: 22, backgroundColor: colors.lineStrong },
   pay: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, marginHorizontal: 8, marginTop: 8, borderRadius: 8, padding: 14 },
   payTitle: { fontFamily: fonts.medium, fontSize: 14.5, color: colors.text },
   payAmt: { fontFamily: fonts.semibold, fontSize: 14.5 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 10 },
-  btn: { flex: 1, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  bottom: { backgroundColor: colors.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong, position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 10 },
+  btn: { flex: 1, height: 46, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontFamily: fonts.semibold, fontSize: 14.5, color: '#fff' },
   plus: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
 }));

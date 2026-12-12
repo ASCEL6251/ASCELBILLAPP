@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProBadge } from '@/components/kit';
 import { tap } from '@/components/ui';
 import { getPrefs, setPref } from '@/db/repo';
@@ -68,6 +69,7 @@ const SECTIONS: { title: string; rows: R[] }[] = [
 ];
 
 export default function Reports() {
+  const insets = useSafeAreaInsets();
   useTheme();
   const { data, db, reload } = useData(getPrefs);
   const fav = (l: string) => data?.[`fav.${l}`] === '1';
@@ -76,7 +78,7 @@ export default function Reports() {
   const sections = favs.length ? [{ title: 'Favourites', rows: favs }, ...SECTIONS] : SECTIONS;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.canvas }} contentContainerStyle={{ paddingBottom: 30 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.canvas }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       {sections.map((s) => (
         <View key={s.title} style={styles.card}>
           <Text style={styles.title}>{s.title}</Text>

@@ -273,7 +273,7 @@ export default function InvoiceEditor() {
             </Row>
             <Row style={{ justifyContent: 'space-between', marginTop: 12 }}>
               <T v="small">Round off {totals.roundOff ? `(${totals.roundOff > 0 ? '+' : ''}${totals.roundOff.toFixed(2)})` : ''}</T>
-              <Switch value={roundOff} onValueChange={setRoundOff} trackColor={{ true: colors.accent }} />
+              <Switch thumbColor="#fff" value={roundOff} onValueChange={setRoundOff} trackColor={{ true: colors.accent }} />
             </Row>
             <Divider style={{ marginVertical: 10 }} />
             <KV k="Total" v={money(totals.total, cur)} strong />
@@ -287,7 +287,7 @@ export default function InvoiceEditor() {
             <Card>
               <Row style={{ justifyContent: 'space-between', marginBottom: 10 }}>
                 <T v="h3">{DOCS[type].balance < 0 ? 'Fully paid' : 'Fully received'}</T>
-                <Switch value={fullyPaid} onValueChange={setFullyPaid} trackColor={{ true: colors.success }} />
+                <Switch thumbColor="#fff" value={fullyPaid} onValueChange={setFullyPaid} trackColor={{ true: colors.success }} />
               </Row>
               {!fullyPaid ? (
                 <Field label="Amount" prefix={cur} value={received} onChangeText={setReceived} keyboardType="decimal-pad" placeholder="0" />
@@ -364,7 +364,7 @@ function PartyPicker({ visible, onClose, onPick, cur }: { visible: boolean; onCl
   }, [visible, q, db]);
   const exact = list.some((p) => p.name.toLowerCase() === q.trim().toLowerCase());
   return (
-    <Sheet visible={visible} onClose={onClose} title="Choose party">
+    <Sheet visible={visible} onClose={onClose} title="Choose party" scroll={false}>
       <SearchBar value={q} onChangeText={setQ} placeholder="Search or type a new name" />
       {q.trim() && !exact ? (
         <Card style={{ marginTop: 12, padding: 12 }}>
@@ -376,7 +376,7 @@ function PartyPicker({ visible, onClose, onPick, cur }: { visible: boolean; onCl
         </Card>
       ) : null}
       <FlatList
-        style={{ marginTop: 8, maxHeight: 380 }}
+        style={{ marginTop: 8, flexShrink: 1 }}
         data={list}
         keyExtractor={(p) => String(p.id)}
         keyboardShouldPersistTaps="handled"
@@ -417,7 +417,7 @@ function ItemPicker({ visible, onClose, onPick, cur, type }: { visible: boolean;
     rate: DOCS[type].side === 'purchase' ? i.purchase_price : i.sale_price, discount: 0, tax_rate: i.tax_rate, tax: 0, amount: 0,
   });
   return (
-    <Sheet visible={visible} onClose={onClose} title="Add item">
+    <Sheet visible={visible} onClose={onClose} title="Add item" scroll={false}>
       <SearchBar value={q} onChangeText={setQ} placeholder="Search items" />
       <Pressable
         onPress={() => onPick({ ...blankLine(), name: q.trim() })}
@@ -430,7 +430,7 @@ function ItemPicker({ visible, onClose, onPick, cur, type }: { visible: boolean;
         </View>
       </Pressable>
       <FlatList
-        style={{ maxHeight: 400 }}
+        style={{ flexShrink: 1 }}
         data={list}
         keyExtractor={(i) => String(i.id)}
         keyboardShouldPersistTaps="handled"
@@ -491,7 +491,23 @@ function LineEditor({
     onSave({ ...(state?.line ?? blankLine()), name: name.trim(), qty: num(qty), rate: num(rate), discount: num(disc), tax_rate: tax, unit, hsn });
   };
   return (
-    <Sheet visible={!!state} onClose={onClose} title={state?.idx === -1 ? 'Item details' : 'Edit item'}>
+    <Sheet
+      visible={!!state}
+      onClose={onClose}
+      title={state?.idx === -1 ? 'Item details' : 'Edit item'}
+      footer={
+        <>
+          <Row style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+            <T v="small">{preview.tax ? `incl. ${money(preview.tax, cur)} GST` : 'Line total'}</T>
+            <T v="title" style={{ fontSize: 24 }}>{money(preview.amount, cur)}</T>
+          </Row>
+          <Row gap={10}>
+            {state && state.idx >= 0 ? <Button kind="danger" title="Remove" icon="trash-outline" onPress={onDelete} style={{ flex: 1 }} /> : null}
+            <Button title={state?.idx === -1 ? 'Add to invoice' : 'Update'} icon="checkmark" onPress={submit} style={{ flex: 2 }} />
+          </Row>
+        </>
+      }
+    >
       <Field label="Item name" value={name} onChangeText={setName} autoFocus={!name} />
       <Row gap={10}>
         <View style={{ flex: 1 }}>
@@ -513,14 +529,6 @@ function LineEditor({
       <T v="label" style={{ marginBottom: 8 }}>GST rate</T>
       <Row style={{ flexWrap: 'wrap' }}>
         {TAX_RATES.map((r) => <Chip key={r} label={r ? `${r}%` : 'None'} active={tax === r} onPress={() => setTax(r)} />)}
-      </Row>
-      <Row style={{ justifyContent: 'space-between', marginTop: 16, marginBottom: 12 }}>
-        <T v="small">{preview.tax ? `incl. ${money(preview.tax, cur)} GST` : 'Line total'}</T>
-        <T v="title" style={{ fontSize: 24 }}>{money(preview.amount, cur)}</T>
-      </Row>
-      <Row gap={10}>
-        {state && state.idx >= 0 ? <Button kind="danger" title="Remove" icon="trash-outline" onPress={onDelete} style={{ flex: 1 }} /> : null}
-        <Button title={state?.idx === -1 ? 'Add to invoice' : 'Update'} icon="checkmark" onPress={submit} style={{ flex: 2 }} />
       </Row>
     </Sheet>
   );

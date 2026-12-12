@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActionSheetIOS, Alert, FlatList, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ActionPanel, ShortcutSheet } from '@/components/ActionPanel';
 import { Glyph } from '@/components/Glyph';
 import { AppHeader, BalanceCard, KpiCell, KpiRow, PillTabs, SectionTitle, TxnCard } from '@/components/kit';
-import { Empty, tap } from '@/components/ui';
+import { KeyboardPane, useSearchMode } from '@/components/Keyboard';
+import { ActionMenu, Empty, tap, type MenuAction } from '@/components/ui';
 import { deleteInvoice, getBusiness, getInvoice, getPrefs, homePulse, listInvoices, listParties, setPref } from '@/db/repo';
 import type { DocType, Invoice, PartyWithBalance } from '@/db/types';
 import { themedStyles, useTheme } from '@/lib/appTheme';
@@ -91,13 +92,15 @@ export default function Home() {
     [db, biz],
   );
 
+  const [menu, setMenu] = useState<{ title: string; actions: MenuAction[] } | null>(null);
   const moreFor = (inv: Invoice) => {
-    const actions: { label: string; run: () => void; destructive?: boolean }[] = [
-      { label: 'Open', run: () => router.push(`/invoice/${inv.id}`) },
-      { label: 'Edit', run: () => router.push(`/invoice/new?id=${inv.id}`) },
-      { label: 'Change Theme', run: () => router.push(`/invoice/preview?id=${inv.id}`) },
+    const actions: MenuAction[] = [
+      { label: 'Open', icon: 'open-outline', run: () => router.push(`/invoice/${inv.id}`) },
+      { label: 'Edit', icon: 'create-outline', run: () => router.push(`/invoice/new?id=${inv.id}`) },
+      { label: 'Change design', icon: 'color-palette-outline', run: () => router.push(`/invoice/preview?id=${inv.id}`) },
       {
         label: 'Delete',
+        icon: 'trash-outline',
         destructive: true,
         run: () =>
           Alert.alert(`Delete ${inv.number}?`, 'This removes the transaction permanently and restores stock. It cannot be undone.', [
@@ -112,16 +115,18 @@ export default function Home() {
         (i) => actions[i]?.run(),
       );
     } else {
-      Alert.alert(`${DOCS[inv.type].label} #${inv.number}`, undefined, [
-        ...actions.map((a) => ({ text: a.label, onPress: a.run, style: a.destructive ? ('destructive' as const) : ('default' as const) })),
-        { text: 'Cancel', style: 'cancel' as const },
-      ]);
+      setMenu({ title: `${DOCS[inv.type].label} #${inv.number}`, actions });
     }
   };
 
   // Bill themes preview on the newest bill when there is one.
   const openShortcut = (x: Shortcut) =>
     router.push((x.key === 'themes' && data?.invoices[0] ? `/invoice/preview?id=${data.invoices[0].id}` : x.href) as any);
+
+  const txnList = useRef<FlatList<Invoice>>(null);
+  const partyList = useRef<FlatList<PartyWithBalance>>(null);
+  const txnSearch = useSearchMode(q, txnList);
+  const partySearch = useSearchMode(pq, partyList);
 
   const balance = (
     <BalanceCard
@@ -148,13 +153,15 @@ export default function Home() {
 
   const txnHeader = (
     <View>
+      {txnSearch.searching ? null : <>
       {balance}
       <ActionPanel
         primary={{ label: 'New Sale', onPress: () => router.push('/invoice/new?type=sale') }}
         links={pinned.flatMap((k) => SHORTCUTS.filter((x) => x.key === k)).map((x) => ({ icon: x.icon, label: x.label, tone: x.tone, onPress: () => openShortcut(x) }))}
         onEdit={() => setEditOpen(true)}
       />
-      <SearchRow value={q} onChange={setQ} placeholder="Search bills, parties or numbers" />
+      </>}
+      <SearchRow value={q} onChange={setQ} field={txnSearch.field} placeholder="Search bills, parties or numbers" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         <FilterChip label="All" on={type === 'all' && !overdue} onPress={() => pick('all')} />
         <FilterChip label="Overdue" on={overdue} onPress={() => { setType('all'); setOverdue(true); }} />
@@ -168,6 +175,7 @@ export default function Home() {
 
   const partyHeader = (
     <View>
+      {partySearch.searching ? null : <>
       {balance}
       <ActionPanel
         primary={{ label: 'New Party', onPress: () => router.push('/party/new') }}
@@ -178,7 +186,8 @@ export default function Home() {
           { icon: 'sliders', label: 'Party Settings', onPress: () => router.push('/prefs?group=party'), tone: colors.warn },
         ]}
       />
-      <SearchRow value={pq} onChange={setPq} placeholder="Search by name or phone" />
+      </>}
+      <SearchRow value={pq} onChange={setPq} field={partySearch.field} placeholder="Search by name or phone" />
       <View style={[styles.chips, { flexDirection: 'row' }]}>
         <FilterChip label="Recent" on={sort === 'recent'} onPress={() => setSort('recent')} />
         <FilterChip label="Name A–Z" on={sort === 'name'} onPress={() => setSort('name')} />
@@ -189,7 +198,7 @@ export default function Home() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <KeyboardPane toEdge={false} style={{ backgroundColor: colors.canvas }}>
       <AppHeader biz={biz} />
       <PillTabs
         value={tab}
@@ -202,6 +211,7 @@ export default function Home() {
       {tab === 'txn' ? (
         <FlatList
           key="txn"
+          ref={txnList}
           data={data?.invoices ?? []}
           keyExtractor={(i) => String(i.id)}
           ListHeaderComponent={txnHeader}
@@ -227,6 +237,7 @@ export default function Home() {
       ) : (
         <FlatList
           key="party"
+          ref={partyList}
           data={parties}
           keyExtractor={(p) => String(p.id)}
           ListHeaderComponent={partyHeader}
@@ -240,8 +251,9 @@ export default function Home() {
         />
       )}
 
+      <ActionMenu menu={menu} onClose={() => setMenu(null)} />
       <ShortcutSheet visible={editOpen} selected={pinned} onChange={savePins} onClose={() => setEditOpen(false)} />
-    </View>
+    </KeyboardPane>
   );
 }
 
@@ -262,11 +274,12 @@ function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPres
   );
 }
 
-function SearchRow({ value, onChange, placeholder }: { value: string; onChange: (s: string) => void; placeholder: string }) {
+function SearchRow({ value, onChange, placeholder, field }: { value: string; onChange: (s: string) => void; placeholder: string; field: { onFocus: () => void; onBlur: () => void } }) {
   return (
     <View style={styles.search}>
       <Glyph name="search" size={19} />
       <TextInput
+        {...field}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}

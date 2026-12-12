@@ -3,11 +3,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { ColourPicker } from '@/components/ColourPicker';
 import { Glyph } from '@/components/Glyph';
+import { FormScroll, KeyboardPane } from '@/components/Keyboard';
 import { ChoiceRow, FONT_CHOICES, ToggleRow } from '@/components/OptionRows';
 import { GroupChips, inGroup, TemplateCell, TemplateGallery, type Filter } from '@/components/TemplateGallery';
 import { Field, Segmented, success, tap } from '@/components/ui';
@@ -123,7 +124,8 @@ export default function Preview() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <KeyboardPane style={{ backgroundColor: colors.canvas }}>
+      {(typing) => (<>
       <StatusBar style="dark" />
       {/* top bar */}
       <View style={[styles.top, { paddingTop: insets.top + 6 }]}>
@@ -162,7 +164,7 @@ export default function Preview() {
       </View>
 
       {/* design panel */}
-      <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.panel, { paddingBottom: typing ? 0 : Math.max(insets.bottom, 12) }]}>
         <View style={styles.panelHead}>
           <View style={{ flex: 1 }}>
             <Text style={styles.panelTitle} numberOfLines={1}>{tpl.name}</Text>
@@ -196,7 +198,7 @@ export default function Preview() {
               />
             </>
           ) : (
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12 }}>
+            <FormScroll contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12 }}>
               {tab === 'colour' ? (
                 size.roll ? <Text style={styles.blurb}>Receipt printers print in black only, so rolls have no colour choice.</Text>
                   : <ColourPicker value={color} onChange={setColor} logo={logoColors(biz?.logo_colors)} palette={tpl.palettes} />
@@ -215,17 +217,17 @@ export default function Preview() {
                   <ToggleRow label="Terms" value={opt.terms} onChange={(terms) => set({ terms })} />
                 </>
               ) : null}
-            </ScrollView>
+            </FormScroll>
           )}
         </View>
 
-        {sample ? null : (
+        {sample || typing ? null : (
           <View style={{ paddingHorizontal: 20 }}>
             <ToggleRow label="Use this design for all new bills" value={asDefault} onChange={setAsDefault} />
           </View>
         )}
 
-        <View style={styles.actions}>
+        {typing ? null : <View style={styles.actions}>
           <Pressable accessibilityLabel="See all designs" style={({ pressed }) => [styles.iconAction, pressed && { opacity: 0.7 }]} onPress={() => { tap(); setGallery(true); }}>
             <Ionicons name="grid-outline" size={20} color={colors.text} />
           </Pressable>
@@ -241,10 +243,11 @@ export default function Preview() {
             {busy === 'share' ? <ActivityIndicator color="#fff" /> : <Glyph name="share" size={20} color="#fff" accent="rgba(255,255,255,0.35)" />}
             <Text style={styles.primaryText}>{sample ? 'Share sample' : 'Share PDF'}</Text>
           </Pressable>
-        </View>
+        </View>}
       </View>
       <TemplateGallery visible={gallery} onClose={() => setGallery(false)} value={tplId} color={color} onPick={pickFromGallery} />
-    </KeyboardAvoidingView>
+      </>)}
+    </KeyboardPane>
   );
 }
 

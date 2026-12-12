@@ -154,7 +154,7 @@ export default function Dashboard() {
           {metric === 'sales' ? (
             <View style={styles.compareRow}>
               <Text style={styles.compareText}>Compare with last year</Text>
-              <Switch value={compare} onValueChange={(v) => { tap(); setCompare(v); }} trackColor={{ true: colors.accent, false: colors.paperSunk }} />
+              <Switch thumbColor="#fff" value={compare} onValueChange={(v) => { tap(); setCompare(v); }} trackColor={{ true: colors.accent, false: colors.paperSunk }} />
             </View>
           ) : null}
         </Panel>
@@ -338,8 +338,8 @@ function EmptyLine({ text, ok }: { text: string; ok?: boolean }) {
 }
 
 const styles = themedStyles(() => ({
-  periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 2 },
-  h1: { fontFamily: fonts.bold, fontSize: 17, color: colors.text, letterSpacing: -0.35, minHeight: 36, lineHeight: 36 },
+  periodRow: { gap: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 2 },
+  h1: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 17, color: colors.text, letterSpacing: -0.35, minHeight: 36, lineHeight: 36 },
   summary: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.textMuted, marginHorizontal: 16, marginTop: 8 },
   strong: { fontFamily: fonts.semibold, color: colors.ink },
   seg: { flexDirection: 'row', backgroundColor: colors.sunken, borderRadius: 8, padding: 2 },
@@ -349,7 +349,7 @@ const styles = themedStyles(() => ({
   segTextOn: { fontFamily: fonts.semibold, color: colors.ink },
   kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: 16, marginTop: 12, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   kpi: { width: '50%', padding: 14, borderColor: colors.lineSubtle },
-  kpiLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
+  kpiLabel: { flexShrink: 1, fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
   kpiVal: { fontFamily: fonts.semibold, fontSize: 20, color: colors.text, marginTop: 5, letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   kpiHint: { fontFamily: fonts.body, fontSize: 11, color: colors.textFaint, marginTop: 4 },
   delta: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },

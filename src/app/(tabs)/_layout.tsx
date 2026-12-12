@@ -1,10 +1,11 @@
 import { Redirect, router, Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddTxnSheet } from '@/components/AddTxnSheet';
 import { Glyph, GlyphName } from '@/components/Glyph';
+import { useKeyboardUp } from '@/components/Keyboard';
 import { tap } from '@/components/ui';
 import { getBusiness } from '@/db/repo';
 import { themedStyles, useTheme } from '@/lib/appTheme';
@@ -23,9 +24,12 @@ type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs
 function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const [addOpen, setAddOpen] = useState(false);
+  const typing = useKeyboardUp();
   const current = state.routes[state.index]?.name;
+  // Android lifts the bar on top of the keyboard, where it hides the list being searched.
+  if (typing && !addOpen && Platform.OS === 'android') return null;
   return (
-    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom - 10, 8) }]}>
+    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom - (Platform.OS === 'ios' ? 10 : 0), 8) }]}>
       <View style={styles.bar}>
         {state.routes.map((r) => {
           const meta = TABS[r.name];

@@ -29,6 +29,13 @@
       "expo-sharing",
       "expo-font",
       [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "dark"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Ascel Bill uses your photos to add your business logo."

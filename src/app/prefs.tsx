@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProBadge } from '@/components/kit';
 import { tap } from '@/components/ui';
 import { getPrefs, setPref } from '@/db/repo';
@@ -53,6 +54,7 @@ const GROUPS: Record<string, { title: string; prefs: Pref[] }> = {
 };
 
 export default function Prefs() {
+  const insets = useSafeAreaInsets();
   useTheme();
   const { group } = useLocalSearchParams<{ group?: string }>();
   const g = GROUPS[group ?? 'item'] ?? GROUPS.item;
@@ -62,7 +64,7 @@ export default function Prefs() {
   const set = async (k: string, v: string) => { await setPref(db, k, v); reload(); };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.card }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.card }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       <Stack.Screen options={{ title: g.title }} />
       {g.prefs.map((p) => (
         <View key={p.key} style={styles.row}>
@@ -79,7 +81,7 @@ export default function Prefs() {
               <Pressable hitSlop={8} onPress={() => { tap(); set(p.key, String(Math.min(4, num(p) + 1))); }}><Text style={styles.step}>+</Text></Pressable>
             </View>
           ) : (
-            <Switch value={val(p)} onValueChange={(v) => { tap(); set(p.key, v ? '1' : '0'); }} trackColor={{ true: colors.accent, false: colors.paperSunk }} />
+            <Switch thumbColor="#fff" value={val(p)} onValueChange={(v) => { tap(); set(p.key, v ? '1' : '0'); }} trackColor={{ true: colors.accent, false: colors.paperSunk }} />
           )}
         </View>
       ))}

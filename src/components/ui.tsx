@@ -5,8 +5,8 @@ import React, { ReactNode } from 'react';
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
-  ScrollView,
   StyleProp,
   StyleSheet,
   Text,
@@ -16,12 +16,12 @@ import {
   TextStyle,
   View,
   ViewStyle,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { FormScroll, KeyboardPane, KeyboardWindow } from '@/components/Keyboard';
 import { themedStyles } from '@/lib/appTheme';
+import { initials } from '@/lib/format';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -82,29 +82,27 @@ export function Screen({
 }) {
   const insets = useSafeAreaInsets();
   const content = scroll ? (
-    <ScrollView
+    <FormScroll
       contentContainerStyle={[padded && { padding: 16 }, { paddingBottom: footer ? 24 : insets.bottom + 110 }, style]}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
       refreshControl={refreshControl}
       scrollEnabled={scrollEnabled}
     >
       {children}
-    </ScrollView>
+    </FormScroll>
   ) : (
     <View style={[{ flex: 1 }, padded && { padding: 16 }, style]}>{children}</View>
   );
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.paper }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-    >
-      {content}
-      {footer ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>{footer}</View>
-      ) : null}
-    </KeyboardAvoidingView>
+    <KeyboardPane style={{ backgroundColor: colors.paper }}>
+      {(typing) => (
+        <>
+          {content}
+          {footer ? (
+            <View style={[styles.footer, { paddingBottom: typing ? 12 : Math.max(insets.bottom, 12) }]}>{footer}</View>
+          ) : null}
+        </>
+      )}
+    </KeyboardPane>
   );
 }
 
@@ -208,7 +206,7 @@ export function Button({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={p.fg} /> : null}
-          <Text style={{ color: p.fg, fontFamily: fonts.medium, fontSize: small ? 13 : 14.5 }}>{title}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: p.fg, fontFamily: fonts.medium, fontSize: small ? 13 : 14.5 }}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -352,12 +350,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neut
 }
 
 export function Avatar({ name, size = 40, dark }: { name: string; size?: number; dark?: boolean }) {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
+  const letters = initials(name);
   return (
     <View
       style={{
@@ -389,22 +382,81 @@ export function Empty({ icon, title, body, action }: { icon: IconName; title: st
 
 /* ---------- Bottom sheet ---------- */
 
-export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/**
+ * `footer` stays in view while the rest scrolls, so the save button is never under the keyboard.
+ * Pass `scroll={false}` when the content is itself a list.
+ */
+export function Sheet({ visible, onClose, ...p }: SheetProps) {
+  const own = React.useRef(false);
+  // Android focuses an `autoFocus` field before the sheet's window can take a keyboard; ask again once
+  // it is shown. A field left focused on the page behind is let go instead.
+  const onShow = () => {
+    const field = Platform.OS === 'android' ? TextInput.State.currentlyFocusedInput() : null;
+    if (!field) return;
+    const again = own.current;
+    field.blur();
+    if (again) setTimeout(() => field.focus(), 60);
+  };
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onShow={onShow} statusBarTranslucent navigationBarTranslucent>
+      {/* A modal is its own window, so it measures its own safe edges. */}
+      <SafeAreaProvider>
+        <View style={{ flex: 1 }} onFocus={() => { own.current = true; }} onBlur={() => { own.current = false; }}>
+          <KeyboardWindow>
+            <SheetBody onClose={onClose} {...p} />
+          </KeyboardWindow>
+        </View>
+      </SafeAreaProvider>
+    </Modal>
+  );
+}
+
+type SheetProps = { visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; scroll?: boolean };
+
+function SheetBody({ onClose, title, children, footer, scroll = true }: Omit<SheetProps, 'visible'>) {
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-          <View style={styles.grabber} />
-          <Row style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-            <T v="title" style={{ fontSize: 17, lineHeight: 24 }}>{title}</T>
-            <IconBtn name="close" onPress={onClose} bg={colors.paperSunk} size={18} />
-          </Row>
-          {children}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    <KeyboardPane>
+      {(typing) => (
+        <>
+          <Pressable accessibilityLabel="Close" style={styles.backdrop} onPress={onClose} />
+          <View style={[styles.sheet, { maxHeight: typing ? '96%' : '88%', paddingBottom: typing ? 12 : insets.bottom + 16 }]}>
+            <View style={styles.grabber} />
+            <Row style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+              <T v="title" style={{ flex: 1, fontSize: 17, lineHeight: 24 }}>{title}</T>
+              <IconBtn name="close" onPress={onClose} bg={colors.paperSunk} size={18} />
+            </Row>
+            {scroll ? <FormScroll fill={false} alwaysBounceVertical={false}>{children}</FormScroll> : children}
+            {footer ? <View style={{ paddingTop: 10 }}>{footer}</View> : null}
+          </View>
+        </>
+      )}
+    </KeyboardPane>
+  );
+}
+
+export type MenuAction = { label: string; icon: IconName; run: () => void; destructive?: boolean };
+
+/** A list of actions in a sheet. Android's own alert shows three buttons at most and drops the rest. */
+export function ActionMenu({ menu, onClose }: { menu: { title: string; actions: MenuAction[] } | null; onClose: () => void }) {
+  // Keeps the last menu on screen while the sheet slides away.
+  const [last, setLast] = React.useState(menu);
+  if (menu && menu !== last) setLast(menu);
+  return (
+    <Sheet visible={!!menu} onClose={onClose} title={last?.title ?? ''}>
+      {last?.actions.map((a) => (
+        <Pressable
+          key={a.label}
+          accessibilityRole="button"
+          accessibilityLabel={a.label}
+          onPress={() => { tap(); onClose(); setTimeout(a.run, 250); }}
+          style={({ pressed }) => [styles.menuRow, pressed && { backgroundColor: colors.paperSunk }]}
+        >
+          <Ionicons name={a.icon} size={20} color={a.destructive ? colors.danger : colors.icon} />
+          <Text style={{ fontFamily: fonts.medium, fontSize: 15, color: a.destructive ? colors.danger : colors.text }}>{a.label}</Text>
+        </Pressable>
+      ))}
+    </Sheet>
   );
 }
 
@@ -527,13 +579,14 @@ const styles = themedStyles(() => ({
   segActive: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, ...shadow.card },
   backdrop: { flex: 1, backgroundColor: 'rgba(20,33,48,0.45)' },
   sheet: {
+    flexShrink: 1,
     backgroundColor: colors.paper,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     paddingHorizontal: 18,
     paddingTop: 10,
-    maxHeight: '88%',
   },
+  menuRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 50, paddingHorizontal: 8, borderRadius: radius.m },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.lineStrong, marginBottom: 12 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.m },
   listIcon: { width: 38, height: 38, borderRadius: 8, backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.lineSubtle, alignItems: 'center', justifyContent: 'center' },

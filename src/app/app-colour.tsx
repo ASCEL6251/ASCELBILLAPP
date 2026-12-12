@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Swatch } from '@/components/ColourPicker';
 import { IconTile, Panel } from '@/components/kit';
+import { FormScroll, KeyboardPane } from '@/components/Keyboard';
 import { Button, Field, tap } from '@/components/ui';
 import { getBusiness, setPref } from '@/db/repo';
 import { applyTheme, buttonColour, THEME_PREF, themeColour, themedStyles, THEMES, useTheme } from '@/lib/appTheme';
@@ -15,6 +17,7 @@ const MORE = SWATCHES.filter((c) => !THEMES.some((t) => t.color === c));
 export default function AppColour() {
   const theme = useTheme();
   const { data: biz, db } = useData(getBusiness);
+  const insets = useSafeAreaInsets();
   const [code, setCode] = useState('');
   const logo = logoColors(biz?.logo_colors);
 
@@ -35,7 +38,8 @@ export default function AppColour() {
   );
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.canvas }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <KeyboardPane style={{ backgroundColor: colors.canvas }}>
+      <FormScroll contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
       <Panel title="Preview" subtitle="Buttons, icons and charts use this colour.">
         <View style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
           <View style={styles.tiles}>
@@ -95,12 +99,13 @@ export default function AppColour() {
           containerStyle={{ marginTop: 12, marginBottom: 0 }}
         />
       </Panel>
-    </ScrollView>
+      </FormScroll>
+    </KeyboardPane>
   );
 }
 
 const styles = themedStyles(() => ({
-  page: { paddingVertical: 12, paddingBottom: 40 },
+  page: { paddingVertical: 12 },
   preview: { gap: 12 },
   tiles: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end', gap: 5 },

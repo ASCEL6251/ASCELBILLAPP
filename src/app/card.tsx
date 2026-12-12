@@ -8,6 +8,7 @@ import type Svg from 'react-native-svg';
 import { CardView } from '@/components/CardView';
 import { ColourPicker } from '@/components/ColourPicker';
 import { ChoiceRow, FONT_CHOICES, ToggleRow } from '@/components/OptionRows';
+import { KeyboardPane } from '@/components/Keyboard';
 import { Button, Chip, Field, ListRow, Row, Screen, Segmented, Sheet, success, T, tap } from '@/components/ui';
 import { getBusiness, updateBusiness } from '@/db/repo';
 import type { Business } from '@/db/types';
@@ -91,20 +92,25 @@ export default function VisitingCard() {
   const missing = [!biz.phone && 'phone', !biz.address && 'address', !biz.logo && 'logo'].filter(Boolean).join(', ');
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-      {/* The card stays in view while designs, colours and details are changed below it. */}
-      <View style={styles.stage}>
-        <CardView biz={biz} options={o} side={side} width={def.vertical ? 138 : Math.min(screen - 48, 360)} />
+    <KeyboardPane style={{ backgroundColor: colors.canvas }}>
+      {(typing) => (<>
+      {/* The card stays in view while designs, colours and details are changed below it, smaller while typing. */}
+      <View style={[styles.stage, typing && { paddingVertical: 8 }]}>
+        <CardView biz={biz} options={o} side={side} width={(def.vertical ? 138 : Math.min(screen - 48, 360)) * (typing ? 0.45 : 1)} />
+        {typing ? null : (
         <Row gap={8} style={{ marginTop: 12 }}>
           <Chip label="Front" active={side === 'front'} onPress={() => setSide('front')} />
           <Chip label="Back" active={side === 'back'} onPress={() => setSide('back')} />
         </Row>
+        )}
       </View>
+      {typing ? null : (
       <View style={{ padding: 16, paddingBottom: 0 }}>
         <Segmented value={tab} onChange={setTab} options={[{ value: 'design', label: 'Design' }, { value: 'colour', label: 'Colour' }, { value: 'edit', label: 'Edit' }]} />
       </View>
+      )}
       <Screen
-        footer={
+        footer={typing ? undefined :
           <Row gap={10} style={{ flex: 1 }}>
             <Button kind="ghost" title="Share" icon="share-outline" onPress={() => setSharing(true)} style={{ flex: 1 }} />
             <Button title="Save card" icon="checkmark" onPress={save} style={{ flex: 1.4 }} />
@@ -181,7 +187,8 @@ export default function VisitingCard() {
           </>
         )}
       </Sheet>
-    </View>
+      </>)}
+    </KeyboardPane>
   );
 }
 

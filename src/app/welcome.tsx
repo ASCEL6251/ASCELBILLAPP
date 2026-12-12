@@ -1,9 +1,11 @@
+import { NavigationBar } from 'expo-navigation-bar';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FormScroll, KeyboardPane } from '@/components/Keyboard';
 import { Button, Mark, T, success } from '@/components/ui';
 import { pickBackup, restoreBackup } from '@/db/backup';
 import { updateBusiness } from '@/db/repo';
@@ -54,9 +56,10 @@ export default function Welcome() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.ink }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardPane style={{ backgroundColor: colors.ink }}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+      <NavigationBar style="light" />
+      <FormScroll contentContainerStyle={{ flexGrow: 1, padding: 24, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }}>
         <View style={styles.grid} pointerEvents="none">
           {Array.from({ length: 9 }).map((_, i) => (
             <View key={i} style={[styles.gl, { top: i * 56 }]} />
@@ -93,8 +96,8 @@ export default function Welcome() {
             {busy === 'restore' ? 'Restoring your data…' : 'Restore from a backup'}
           </T>
         </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </KeyboardPane>
   );
 }
 

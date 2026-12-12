@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FabPill } from '@/components/kit';
 import { Button, Chip, Field, Row, Sheet, success, tap } from '@/components/ui';
 import { addExpense, deleteExpense, getBusiness, listExpenses } from '@/db/repo';
@@ -14,6 +15,7 @@ const CATS = ['Shop Rent', 'Salary', 'Electricity', 'Petrol', 'Tea', 'Transport'
 type Tab = 'cat' | 'items';
 
 export default function Expenses() {
+  const insets = useSafeAreaInsets();
   useTheme();
   const params = useLocalSearchParams<{ add?: string; tab?: string }>();
   const { data, db, reload } = useData(async (db) => ({ biz: await getBusiness(db), list: await listExpenses(db) }));
@@ -66,7 +68,7 @@ export default function Expenses() {
         <FlatList
           data={byCat}
           keyExtractor={(c) => c.category}
-          contentContainerStyle={{ paddingBottom: 110 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}
           renderItem={({ item }) => (
             <Pressable style={styles.row} onPress={() => { setCat(item.category); setOpen(true); }}>
               <Text style={styles.label}>{item.category}</Text>
@@ -79,7 +81,7 @@ export default function Expenses() {
         <FlatList
           data={list}
           keyExtractor={(e) => String(e.id)}
-          contentContainerStyle={{ paddingBottom: 110 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}
           renderItem={({ item }) => (
             <Pressable style={styles.row} onPress={() => remove(item)}>
               <View style={{ flex: 1 }}>
@@ -92,15 +94,14 @@ export default function Expenses() {
           ListEmptyComponent={<Text style={styles.empty}>No expenses yet.</Text>}
         />
       )}
-      <FabPill label="Add Expenses" icon="add-circle" onPress={() => setOpen(true)} bottom={30} />
+      <FabPill label="Add Expenses" icon="add-circle" onPress={() => setOpen(true)} bottom={insets.bottom + 18} />
 
-      <Sheet visible={open} onClose={() => setOpen(false)} title="New expense">
+      <Sheet visible={open} onClose={() => setOpen(false)} title="New expense" footer={<Button title="Save expense" icon="checkmark" onPress={save} />}>
         <Row style={{ flexWrap: 'wrap', marginBottom: 14 }}>
           {CATS.map((c) => <Chip key={c} label={c} active={cat === c} onPress={() => setCat(c)} />)}
         </Row>
         <Field label="Amount" prefix={cur} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" autoFocus />
         <Field label="Note" value={note} onChangeText={setNote} placeholder="Optional" />
-        <Button title="Save expense" icon="checkmark" onPress={save} />
       </Sheet>
     </View>
   );

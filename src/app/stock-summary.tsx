@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stat } from '@/components/kit';
 import { Chip } from '@/components/ui';
 import { getBusiness, listItems } from '@/db/repo';
@@ -13,6 +14,7 @@ import { colors, fonts } from '@/lib/theme';
 type Filter = 'all' | 'low' | 'in';
 
 export default function StockSummary() {
+  const insets = useSafeAreaInsets();
   useTheme();
   const params = useLocalSearchParams<{ low?: string }>();
   const [filter, setFilter] = useState<Filter>(params.low ? 'low' : 'all');
@@ -28,7 +30,7 @@ export default function StockSummary() {
       style={{ flex: 1, backgroundColor: colors.canvas }}
       data={list}
       keyExtractor={(i) => String(i.id)}
-      contentContainerStyle={{ paddingBottom: 40 }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       ListHeaderComponent={
         <View>
           <View style={styles.dateRow}>

@@ -19,7 +19,7 @@ export default function CashInHand() {
       <FlatList
         data={data?.rows ?? []}
         keyExtractor={(r) => r.key}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
         ListHeaderComponent={
           <View>
             <View style={styles.balance}>
@@ -69,7 +69,7 @@ const styles = themedStyles(() => ({
   date: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint, marginTop: 3 },
   amt: { fontFamily: fonts.semibold, fontSize: 14.5, fontVariant: ['tabular-nums'] },
   empty: { fontFamily: fonts.body, fontSize: 13, color: colors.textMuted, textAlign: 'center', marginTop: 40 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 14, paddingHorizontal: 30, paddingTop: 12, justifyContent: 'center' },
+  bottom: { backgroundColor: colors.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong, position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 14, paddingHorizontal: 16, paddingTop: 12, justifyContent: 'center' },
   btn: { flex: 1, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   btnGhost: { borderWidth: 1.5, borderColor: colors.ink, backgroundColor: '#fff' },
   btnText: { fontFamily: fonts.semibold, fontSize: 14.5 },

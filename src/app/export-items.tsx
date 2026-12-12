@@ -35,7 +35,7 @@ export default function ExportItems() {
       <FlatList
         data={data?.items ?? []}
         keyExtractor={(i) => String(i.id)}
-        contentContainerStyle={{ paddingBottom: view ? 30 : 100 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + (view ? 24 : 80) }}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.pair}>

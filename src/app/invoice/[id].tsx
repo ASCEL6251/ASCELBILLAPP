@@ -130,7 +130,7 @@ export default function InvoiceDetail() {
           {actions.map((a) => (
             <Pressable key={a.label} onPress={() => { tap(); a.onPress(); }} style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}>
               <View style={styles.actionIcon}><Ionicons name={a.icon} size={21} color={colors.icon} /></View>
-              <T v="label" style={{ fontSize: 12, color: colors.text }}>{a.label}</T>
+              <T v="label" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 12, color: colors.text }}>{a.label}</T>
             </Pressable>
           ))}
         </Row>
@@ -181,12 +181,11 @@ export default function InvoiceDetail() {
         </Card>
       </Screen>
 
-      <Sheet visible={paySheet} onClose={() => setPaySheet(false)} title={meta.balance < 0 ? 'Record payment' : 'Take payment'}>
+      <Sheet visible={paySheet} onClose={() => setPaySheet(false)} title={meta.balance < 0 ? 'Record payment' : 'Take payment'} footer={<Button title="Save payment" icon="checkmark" onPress={savePayment} />}>
         <Field label="Amount" prefix={cur} value={amt} onChangeText={setAmt} keyboardType="decimal-pad" autoFocus hint={`Balance due ${money(bal, cur)}`} />
-        <Row style={{ flexWrap: 'wrap', marginBottom: 16 }}>
+        <Row style={{ flexWrap: 'wrap', marginBottom: 4 }}>
           {MODES.map((m) => <Chip key={m} label={m} active={mode === m} onPress={() => setMode(m)} />)}
         </Row>
-        <Button title="Save payment" icon="checkmark" onPress={savePayment} />
       </Sheet>
     </>
   );

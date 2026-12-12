@@ -9,6 +9,7 @@ export function ToggleRow({ label, value, onChange }: { label: string; value: bo
     <View style={styles.row}>
       <T style={{ flex: 1, fontSize: 14 }}>{label}</T>
       <Switch
+        thumbColor="#fff"
         accessibilityLabel={label}
         value={value}
         onValueChange={(v) => {

@@ -52,7 +52,7 @@ export function AddTxnSheet({ visible, onClose }: { visible: boolean; onClose: (
             }}
           >
             <IconTile name={e.icon} tone={e.tone} size={42} />
-            <Text style={styles.label} numberOfLines={2}>{e.label}</Text>
+            <Text style={styles.label} numberOfLines={2} maxFontSizeMultiplier={1.15}>{e.label}</Text>
           </Pressable>
         ))}
       </View>

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Share, Text, TextInput, View } from 'react-native';
 import { Glyph } from '@/components/Glyph';
 import { AppHeader, FabPill, IconTile, KpiCell, TileGrid, SectionTitle, Stat, TinyIcon } from '@/components/kit';
+import { KeyboardPane, useSearchMode } from '@/components/Keyboard';
 import { Empty, tap } from '@/components/ui';
 import { getBusiness, listItems } from '@/db/repo';
 import type { Item } from '@/db/types';
@@ -49,8 +50,12 @@ export default function Items() {
       message: `${i.name}${i.category ? ` (${i.category})` : ''}\nPrice: ${money(i.sale_price, cur)}${i.tax_rate ? ` + GST ${i.tax_rate}%` : ''}\n— ${data?.biz.name ?? ''}`,
     });
 
+  const rows = useRef<FlatList<Item>>(null);
+  const search = useSearchMode(q, rows);
+
   const header = (
     <View>
+      {search.searching ? null : <>
       <View style={styles.strip}>
         <KpiCell label="Items" value={String(summary.count)} hint="in your list" />
         <KpiCell label="Stock value" value={moneyShort(summary.value, cur)} hint="at cost" onPress={() => router.push('/stock-summary')} />
@@ -69,9 +74,12 @@ export default function Items() {
           { icon: 'sliders', label: 'Item Settings', onPress: () => router.push('/prefs?group=item'), tone: colors.warn },
         ]}
       />
+      </>}
       <View style={styles.search}>
         <Glyph name="search" size={19} />
         <TextInput
+          {...search.field}
+          returnKeyType="search"
           value={q}
           onChangeText={setQ}
           placeholder="Search items or categories"
@@ -99,9 +107,11 @@ export default function Items() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <KeyboardPane toEdge={false} style={{ backgroundColor: colors.canvas }}>
+      {(typing) => (<>
       <AppHeader biz={data?.biz} />
       <FlatList
+        ref={rows}
         data={list}
         keyExtractor={(i) => String(i.id)}
         contentContainerStyle={{ paddingBottom: 100 }}
@@ -113,8 +123,9 @@ export default function Items() {
         initialNumToRender={8}
         windowSize={7}
       />
-      <FabPill label="New Item" onPress={() => router.push('/item/new')} />
-    </View>
+      {typing ? null : <FabPill label="New Item" onPress={() => router.push('/item/new')} />}
+      </>)}
+    </KeyboardPane>
   );
 }
 
