@@ -165,7 +165,7 @@ export default function PartyDetail() {
         <Pressable style={styles.plus} onPress={() => { tap(); setAddOpen(true); }}>
           <Ionicons name="add" size={26} color={colors.accent} />
         </Pressable>
-        <Pressable style={[styles.btn, { backgroundColor: colors.ink }]} onPress={() => { tap(); router.push(`/invoice/new?type=${supplier ? 'purchase' : 'sale'}&partyId=${party.id}`); }}>
+        <Pressable style={[styles.btn, { backgroundColor: colors.accent }]} onPress={() => { tap(); router.push(`/invoice/new?type=${supplier ? 'purchase' : 'sale'}&partyId=${party.id}`); }}>
           <Text style={styles.btnText}>{supplier ? 'Add Purchase' : 'Add Sale'}</Text>
         </Pressable>
       </View>
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   payTitle: { fontFamily: fonts.medium, fontSize: 14.5, color: colors.text },
   payAmt: { fontFamily: fonts.semibold, fontSize: 14.5 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 10 },
-  btn: { flex: 1, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontFamily: fonts.semibold, fontSize: 14.5, color: '#fff' },
   plus: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
 });

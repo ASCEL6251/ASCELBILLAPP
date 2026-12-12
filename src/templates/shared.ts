@@ -1,8 +1,9 @@
 import qrGenerator from 'qrcode-generator';
 import type { Business, FullInvoice } from '@/db/types';
 import { isInterState, lineTaxable, taxBreakup } from '@/lib/calc';
-import { amountInWords, dateLong, escapeHtml as e, groupIN } from '@/lib/format';
+import { amountInWords, dateLong, escapeHtml as e, groupIN, initials } from '@/lib/format';
 import { docMeta } from '@/lib/docs';
+import { billOptions, STACKS, type BillOptions } from './options';
 
 export interface RenderCtx {
   biz: Business;
@@ -16,17 +17,21 @@ export interface RenderCtx {
   balance: number;
   showPaid: boolean;
   qr: string; // inline svg or ''
+  opt: BillOptions;
 }
 
 export function docTitle(inv: FullInvoice, biz: Business) {
   if (inv.type !== 'sale') return docMeta(inv.type).printTitle;
+  const own = billOptions(biz).title.trim();
+  if (own) return e(own);
   return biz.gstin ? 'Tax Invoice' : 'Invoice';
 }
 
 export function buildCtx(biz: Business, inv: FullInvoice, color: string): RenderCtx {
+  const opt = billOptions(biz);
   const balance = Math.max(0, inv.total - inv.received);
   let qr = '';
-  if (biz.upi && inv.type === 'sale' && balance > 0) {
+  if (opt.qr && biz.upi && inv.type === 'sale' && balance > 0) {
     try {
       const url = `upi://pay?pa=${encodeURIComponent(biz.upi)}&pn=${encodeURIComponent(biz.name)}&am=${balance.toFixed(2)}&cu=INR&tn=${encodeURIComponent(inv.number)}`;
       const q = qrGenerator(0, 'M');
@@ -49,6 +54,7 @@ export function buildCtx(biz: Business, inv: FullInvoice, color: string): Render
     balance,
     showPaid: inv.type === 'sale' && inv.total > 0 && balance <= 0.004,
     qr,
+    opt,
   };
 }
 
@@ -93,19 +99,16 @@ export const m = (ctx: RenderCtx, n: number) => `${ctx.cur}${groupIN(n, 2)}`;
 
 /* ---------- reusable fragments ---------- */
 
-export function logoHtml(ctx: RenderCtx, size = 56, opts: { round?: boolean; bg?: string; fg?: string } = {}) {
-  const { biz } = ctx;
+export function logoHtml(ctx: RenderCtx, size = 56, opts: { round?: boolean; bg?: string; fg?: string; chip?: boolean } = {}) {
+  const { biz, opt } = ctx;
+  if (!opt.logo) return '';
+  size = Math.round(size * { s: 0.75, m: 1, l: 1.35 }[opt.logoSize]);
   const r = opts.round ? '50%' : '12px';
   if (biz.logo) {
-    return `<img src="${biz.logo}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:${r}" />`;
+    return `<img src="${biz.logo}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:${r};${opts.chip ? 'background:#fff;padding:4px;' : ''}" />`;
   }
-  const letters = (biz.name || 'A')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-  return `<div style="width:${size}px;height:${size}px;border-radius:${r};background:${opts.bg ?? ctx.color};color:${opts.fg ?? '#fff'};display:flex;align-items:center;justify-content:center;font:600 ${Math.round(size * 0.38)}px/1 Georgia,'Times New Roman',serif;letter-spacing:.02em">${e(letters)}</div>`;
+  const letters = initials(biz.name || 'A');
+  return `<div style="width:${size}px;height:${size}px;border-radius:${r};background:${opts.bg ?? ctx.color};color:${opts.fg ?? '#fff'};flex:none;display:flex;align-items:center;justify-content:center;font:600 ${Math.round(size * 0.38)}px/1 Georgia,'Times New Roman',serif;letter-spacing:.02em">${e(letters)}</div>`;
 }
 
 export function signatureHtml(ctx: RenderCtx, color = '#1d1f20') {
@@ -179,8 +182,8 @@ export function totalRows(ctx: RenderCtx): TotalRow[] {
 }
 
 /** Standard items table — templates style it with their own CSS via class names. */
-export function itemsTable(ctx: RenderCtx, opts: { cls?: string; showHsn?: boolean } = {}) {
-  const showHsn = opts.showHsn ?? ctx.inv.lines.some((l) => l.hsn);
+export function itemsTable(ctx: RenderCtx, opts: { cls?: string } = {}) {
+  const showHsn = ctx.opt.hsn && ctx.inv.lines.some((l) => l.hsn);
   const showTax = ctx.inv.lines.some((l) => l.tax_rate > 0);
   const showDisc = ctx.inv.lines.some((l) => l.discount > 0);
   const head = [
@@ -217,7 +220,7 @@ export function itemsTable(ctx: RenderCtx, opts: { cls?: string; showHsn?: boole
 }
 
 export function taxTable(ctx: RenderCtx, cls = 'taxtbl') {
-  if (!ctx.breakup.length) return '';
+  if (!ctx.opt.tax || !ctx.breakup.length) return '';
   const head = ctx.inter
     ? '<th>Rate</th><th class="c-num">Taxable</th><th class="c-num">IGST</th><th class="c-num">Total Tax</th>'
     : '<th>Rate</th><th class="c-num">Taxable</th><th class="c-num">CGST</th><th class="c-num">SGST</th><th class="c-num">Total Tax</th>';
@@ -233,6 +236,7 @@ export function taxTable(ctx: RenderCtx, cls = 'taxtbl') {
 
 export function bankHtml(ctx: RenderCtx) {
   const b = ctx.biz;
+  if (!ctx.opt.bank) return '';
   if (!b.bank_name && !b.account_no && !b.upi) return '';
   const rows = [
     b.bank_name && `Bank: <b>${e(b.bank_name)}</b>`,
@@ -250,6 +254,7 @@ export function qrBlock(ctx: RenderCtx, label = 'Scan to pay') {
 }
 
 export function termsText(ctx: RenderCtx) {
+  if (!ctx.opt.terms) return '';
   return e(ctx.inv.terms || ctx.biz.terms || '').replace(/\n/g, '<br/>');
 }
 
@@ -275,6 +280,7 @@ table { border-collapse: collapse; width: 100%; }
 .c-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c-n { width: 22px; }
 .sub { font-size: 8.5px; opacity: .65; }
+tr { page-break-inside: avoid; }
 .qr { display:flex; align-items:center; gap:10px; }
 .qr-svg svg { width: 74px; height: 74px; display:block; }
 .qr-l { font-size: 9.5px; line-height: 1.4; }
@@ -282,4 +288,10 @@ table { border-collapse: collapse; width: 100%; }
 .paid { position:absolute; transform: rotate(-14deg); border: 3px solid #2f8f6b; color:#2f8f6b; font: 800 26px/1 -apple-system, Helvetica, Arial; letter-spacing:.18em; padding:6px 14px; border-radius: 8px; opacity:.55; }
 ${css}
 </style></head><body><div class="page">${body}</div></body></html>`;
+}
+
+/** Applies the shopkeeper's own font to a finished page. */
+export function withFont(html: string, opt: BillOptions) {
+  if (opt.font === 'auto') return html;
+  return html.replace('</style>', `body, body * { font-family: ${STACKS[opt.font]} !important; }</style>`);
 }

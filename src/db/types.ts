@@ -31,6 +31,12 @@ export interface Business {
   template: string;
   color: string;
   currency: string;
+  /** JSON: BillOptions (src/templates/options.ts). */
+  bill_design: string;
+  /** JSON: CardOptions (src/templates/cards.ts). */
+  card_design: string;
+  /** Comma-separated hex colours found in the logo, strongest first. */
+  logo_colors: string;
   onboarded: number;
 }
 

@@ -86,18 +86,18 @@ export default function Menu() {
           snapToInterval={slideW}
           decelerationRate="fast"
         >
-          <Pressable onPress={go('/pro')} style={[styles.banner, { width: slideW, backgroundColor: colors.inkDeep }]}>
+          <Pressable onPress={go('/pro')} style={[styles.banner, { width: slideW, backgroundColor: colors.card, borderColor: colors.line }]}>
             <View style={styles.proTag}>
-              <Ionicons name="diamond" size={14} color={colors.inkDeep} />
-              <Text style={styles.proTagText}>ASCEL PRO</Text>
+              <Ionicons name="diamond" size={13} color={colors.warn} />
+              <Text style={styles.proTagText}>Ascel Pro</Text>
             </View>
             <Text style={styles.bannerBody}>Become a Pro member and get exclusive access to premium themes, reports and settings to grow your business!</Text>
           </Pressable>
-          <Pressable onPress={backup} style={[styles.banner, { width: slideW, backgroundColor: colors.accent }]}>
+          <Pressable onPress={backup} style={[styles.banner, { width: slideW, backgroundColor: colors.card, borderColor: colors.line }]}>
             <Text style={styles.bannerTitle}>Keep your data safe</Text>
             <Text style={styles.bannerBody}>Back up your invoices, parties and items to Drive, Files or WhatsApp in one tap.</Text>
             <View style={styles.bannerBtn}><Text style={styles.bannerBtnText}>Back Up Now</Text></View>
-            <Ionicons name="cloud-upload-outline" size={90} color="rgba(255,255,255,0.14)" style={{ position: 'absolute', right: 10, bottom: 4 }} />
+            <Ionicons name="cloud-upload-outline" size={90} color={colors.paperSunk} style={{ position: 'absolute', right: 10, bottom: 4 }} />
           </Pressable>
         </ScrollView>
         <View style={styles.dots}>
@@ -155,7 +155,7 @@ export default function Menu() {
           <MenuRow icon="apps" tone="#8D7FE0" label="Other Products" onPress={feature('products')} />
           <MenuRow icon="megaphone" tone={colors.success} label="Grow Your Business">
             <SubRow label="WhatsApp Marketing" onPress={feature('whatsapp')} />
-            <SubRow label="Business Card" onPress={go('/business')} />
+            <SubRow label="Visiting Card" onPress={go('/card')} />
             <SubRow label="Smart Ads" onPress={feature('ads')} badge={<ProBadge />} />
             <SubRow label="Google Profile Manager" onPress={feature('gmb')} />
           </MenuRow>
@@ -189,17 +189,17 @@ export default function Menu() {
 }
 
 const styles = StyleSheet.create({
-  banner: { height: 138, borderRadius: 22, padding: 16, overflow: 'hidden', marginRight: 0, justifyContent: 'center' },
-  proTag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.gold, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
-  proTagText: { fontFamily: fonts.bold, fontSize: 14, color: colors.inkDeep, letterSpacing: 0.5 },
-  bannerTitle: { fontFamily: fonts.bold, fontSize: 16, color: '#fff' },
-  bannerBody: { fontFamily: fonts.body, fontSize: 12.5, color: 'rgba(255,255,255,0.85)', marginTop: 10, lineHeight: 17, maxWidth: 280 },
-  bannerBtn: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  bannerBtnText: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.ink },
+  banner: { height: 132, borderWidth: 1, borderRadius: 10, padding: 16, overflow: 'hidden', marginRight: 0, justifyContent: 'center' },
+  proTag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.goldSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  proTagText: { fontFamily: fonts.bold, fontSize: 12, color: colors.warn },
+  bannerTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  bannerBody: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted, marginTop: 10, lineHeight: 17, maxWidth: 280 },
+  bannerBtn: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.accent, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  bannerBtnText: { fontFamily: fonts.semibold, fontSize: 12.5, color: '#fff' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, marginTop: 8 },
   dot: { width: 6, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong },
   dotOn: { width: 14, backgroundColor: colors.accent },
-  version: { backgroundColor: colors.card, borderRadius: 18, marginHorizontal: 16, marginTop: 18, padding: 16, borderWidth: 1, borderColor: colors.line },
+  version: { backgroundColor: colors.card, borderRadius: 10, marginHorizontal: 16, marginTop: 18, padding: 16, borderWidth: 1, borderColor: colors.line },
   versionTitle: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   versionNo: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, marginTop: 4 },
   privacy: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted, textDecorationLine: 'underline', marginHorizontal: 20, marginTop: 18 },

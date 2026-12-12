@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginTop: 12 },
   legendSwatch: { width: 10, height: 10, borderRadius: 3 },
   legendText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textMuted },
-  tip: { marginTop: 10, backgroundColor: colors.ink, borderRadius: 14, padding: 12, gap: 6 },
+  tip: { marginTop: 10, backgroundColor: colors.ink, borderRadius: 8, padding: 12, gap: 6 },
   tipTitle: { fontFamily: fonts.semibold, fontSize: 12.5, color: '#fff' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

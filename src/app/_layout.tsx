@@ -1,7 +1,6 @@
-import { InterTight_400Regular } from '@expo-google-fonts/inter-tight/400Regular';
-import { InterTight_500Medium } from '@expo-google-fonts/inter-tight/500Medium';
-import { InterTight_600SemiBold } from '@expo-google-fonts/inter-tight/600SemiBold';
-import { InterTight_700Bold } from '@expo-google-fonts/inter-tight/700Bold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
@@ -22,10 +21,9 @@ function Splash() {
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    InterTight_400Regular,
-    InterTight_500Medium,
-    InterTight_600SemiBold,
-    InterTight_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
   });
   if (!loaded) return <Splash />;
 
@@ -40,7 +38,7 @@ export default function RootLayout() {
               headerShadowVisible: true,
               headerTintColor: colors.ink,
               headerTitleAlign: 'left',
-              headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.ink },
+              headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
               headerBackButtonDisplayMode: 'minimal',
               contentStyle: { backgroundColor: colors.canvas },
             }}
@@ -56,6 +54,7 @@ export default function RootLayout() {
             <Stack.Screen name="item/[id]" options={{ title: '' }} />
             <Stack.Screen name="payment" options={{ title: 'Record Payment', presentation: 'modal' }} />
             <Stack.Screen name="business" options={{ title: 'Business Profile' }} />
+            <Stack.Screen name="card" options={{ title: 'Visiting Card' }} />
             <Stack.Screen name="reports" options={{ title: 'Reports' }} />
             <Stack.Screen name="report" options={{ title: 'Report' }} />
             <Stack.Screen name="expenses" options={{ title: 'Expense' }} />

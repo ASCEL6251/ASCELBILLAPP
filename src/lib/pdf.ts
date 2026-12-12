@@ -10,7 +10,7 @@ import { docMeta } from '@/lib/docs';
 function opts(biz: Business, inv: FullInvoice, template?: string, color?: string) {
   const tpl = template || inv.template || biz.template;
   const html = renderInvoiceHtml(biz, inv, tpl, color);
-  return { html, ...pageSize(tpl, inv.lines.length) };
+  return { html, ...pageSize(tpl, biz, inv) };
 }
 
 function safeName(s: string) {

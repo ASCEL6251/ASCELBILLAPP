@@ -97,13 +97,13 @@ export default function InvoiceDetail() {
         }
       >
         {/* hero */}
-        <Card dark style={{ padding: 20 }}>
+        <Card style={{ padding: 20 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <T v="eyebrow" style={{ color: colors.tint }}>{kind}</T>
+            <T v="eyebrow">{kind}</T>
             <Badge label={st.label} tone={st.tone} />
           </Row>
-          <T v="display" style={{ color: colors.onInk, marginTop: 10 }}>{money(inv.total, cur)}</T>
-          <T v="small" style={{ color: colors.onInkMuted }}>
+          <T v="display" style={{ marginTop: 10 }}>{money(inv.total, cur)}</T>
+          <T v="small">
             {inv.party_name || 'Cash sale'} · {dateLong(inv.date)}
           </T>
           {meta.pay ? (
@@ -112,10 +112,10 @@ export default function InvoiceDetail() {
                 <View style={[styles.fill, { width: `${inv.total ? Math.min(100, (inv.received / inv.total) * 100) : 0}%` }]} />
               </View>
               <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
-                <T v="small" style={{ color: colors.onInkMuted, fontSize: 12 }}>
+                <T v="small" style={{ fontSize: 12 }}>
                   {meta.balance < 0 ? 'Paid' : 'Received'} {money(inv.received, cur)}
                 </T>
-                <T v="small" style={{ color: bal > 0 ? '#F0A39B' : '#7FD1AE', fontSize: 12, fontFamily: fonts.semibold }}>
+                <T v="small" style={{ color: bal > 0 ? colors.danger : colors.success, fontSize: 12, fontFamily: fonts.semibold }}>
                   {bal > 0 ? `Due ${money(bal, cur)}` : 'Settled'}
                 </T>
               </Row>
@@ -191,13 +191,13 @@ export default function InvoiceDetail() {
 }
 
 const styles = StyleSheet.create({
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.inkRaised, overflow: 'hidden' },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.sunken, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.tint },
   action: { alignItems: 'center', gap: 6, width: '23%' },
   actionIcon: {
     width: 56,
     height: 56,
-    borderRadius: 19,
+    borderRadius: 10,
     backgroundColor: colors.paperRaised,
     alignItems: 'center',
     justifyContent: 'center',

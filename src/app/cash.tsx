@@ -48,7 +48,7 @@ export default function CashInHand() {
         <Pressable style={[styles.btn, styles.btnGhost]} onPress={() => { tap(); router.push('/payment?direction=out'); }}>
           <Text style={[styles.btnText, { color: colors.ink }]}>Pay Out</Text>
         </Pressable>
-        <Pressable style={[styles.btn, { backgroundColor: colors.ink }]} onPress={() => { tap(); router.push('/payment?direction=in'); }}>
+        <Pressable style={[styles.btn, { backgroundColor: colors.accent }]} onPress={() => { tap(); router.push('/payment?direction=in'); }}>
           <Text style={[styles.btnText, { color: '#fff' }]}>Add Cash</Text>
         </Pressable>
       </View>
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   amt: { fontFamily: fonts.semibold, fontSize: 14.5, fontVariant: ['tabular-nums'] },
   empty: { fontFamily: fonts.body, fontSize: 13, color: colors.textMuted, textAlign: 'center', marginTop: 40 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 14, paddingHorizontal: 30, paddingTop: 12, justifyContent: 'center' },
-  btn: { flex: 1, height: 46, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   btnGhost: { borderWidth: 1.5, borderColor: colors.ink, backgroundColor: '#fff' },
   btnText: { fontFamily: fonts.semibold, fontSize: 14.5 },
 });

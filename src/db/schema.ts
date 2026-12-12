@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 export async function migrate(db: SQLiteDatabase) {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -136,6 +136,14 @@ CREATE TABLE IF NOT EXISTS prefs (
 );
 `);
     version = 2;
+  }
+  if (version === 2) {
+    await db.execAsync(`
+ALTER TABLE business ADD COLUMN bill_design TEXT NOT NULL DEFAULT '';
+ALTER TABLE business ADD COLUMN card_design TEXT NOT NULL DEFAULT '';
+ALTER TABLE business ADD COLUMN logo_colors TEXT NOT NULL DEFAULT '';
+`);
+    version = 3;
   }
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
 }

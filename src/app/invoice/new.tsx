@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   eyebrow: { marginTop: 22, marginBottom: 10 },
   inlineInput: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text, paddingVertical: 2, marginTop: 2 },
   miniInput: { flex: 1, height: 40, borderRadius: radius.m, backgroundColor: colors.paperSunk, paddingHorizontal: 12, marginTop: 0 },
-  plus: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center' },
   addItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -554,5 +554,5 @@ const styles = StyleSheet.create({
     height: 58,
     marginBottom: 12,
   },
-  stepBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.paperSunk, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { width: 34, height: 34, borderRadius: 8, backgroundColor: colors.paperSunk, alignItems: 'center', justifyContent: 'center' },
 });

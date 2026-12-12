@@ -1,14 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, Share, StyleSheet, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { CardView } from '@/components/CardView';
+import { Swatch } from '@/components/ColourPicker';
+import { LogoPalette, type LogoResult } from '@/components/LogoPalette';
 import { SignaturePad } from '@/components/SignaturePad';
-import { Avatar, Button, Field, Row, Screen, Segmented, T, success, tap } from '@/components/ui';
+import { Avatar, Button, Card, Field, ListRow, Row, Screen, Segmented, T, success } from '@/components/ui';
 import { getBusiness, updateBusiness } from '@/db/repo';
 import type { Business } from '@/db/types';
-import { colors, fonts } from '@/lib/theme';
+import { colors, radius } from '@/lib/theme';
+import { getTemplate, TEMPLATES } from '@/templates';
+import { CARD_TEMPLATES, cardOptions, getCard } from '@/templates/cards';
+import { logoColors, orderForPrint } from '@/templates/color';
 
 type Tab = 'basic' | 'tax' | 'bank' | 'sign';
 
@@ -19,10 +24,20 @@ export default function BusinessProfile() {
   const [saving, setSaving] = useState(false);
   const [drawing, setDrawing] = useState(false);
 
-  useEffect(() => {
-    getBusiness(db).then(setB);
-  }, [db]);
-  if (!b) return <Screen><View /></Screen>;
+  const [reading, setReading] = useState<'new' | 'old' | null>(null);
+  const width = Math.min(useWindowDimensions().width - 32, 420);
+
+  // Designs are changed on their own screens; bring those back without losing what is being typed here.
+  useFocusEffect(
+    useCallback(() => {
+      getBusiness(db).then((x) => {
+        if (x.logo && !x.logo_colors) setReading((r) => r ?? 'old');
+        setB((cur) => (cur ? { ...cur, template: x.template, color: x.color, bill_design: x.bill_design, card_design: x.card_design } : x));
+      });
+    }, [db]),
+  );
+  const card = useMemo(() => (b ? cardOptions(b) : null), [b]);
+  if (!b || !card) return <Screen><View /></Screen>;
   const set = (k: keyof Business) => (v: string) => setB({ ...b, [k]: v });
 
   const pickLogo = async () => {
@@ -35,18 +50,40 @@ export default function BusinessProfile() {
     });
     if (res.canceled || !res.assets?.[0]?.base64) return;
     const a = res.assets[0];
-    setB({ ...b, logo: `data:${a.mimeType ?? 'image/jpeg'};base64,${a.base64}` });
+    const logo = `data:${a.mimeType ?? 'image/jpeg'};base64,${a.base64}`;
+    setReading('new');
+    setB({ ...b, logo });
+  };
+
+  /** The logo leads: its colours become the colours of new bills and of the visiting card. */
+  const onLogoRead = async ({ colors: read, logo }: LogoResult) => {
+    const found = orderForPrint(read);
+    const isNew = reading === 'new';
+    setReading(null);
+    const patch = {
+      logo: logo || b.logo,
+      logo_colors: found.join(','),
+      // A logo that was already there keeps the colours the shop has been using.
+      ...(isNew && found.length ? { color: found.slice(0, 2).join('|'), card_design: JSON.stringify({ ...card, color: '' }) } : {}),
+    };
+    setB((cur) => (cur ? { ...cur, ...patch } : cur));
+    await updateBusiness(db, patch);
+  };
+
+  const removeLogo = async () => {
+    setB({ ...b, logo: '', logo_colors: '' });
+    await updateBusiness(db, { logo: '', logo_colors: '' });
+  };
+
+  /** Design screens read the saved profile, so save what is typed before opening one. */
+  const open = async (path: '/card' | '/invoice/preview') => {
+    const { id, ...rest } = b;
+    if (b.name.trim()) await updateBusiness(db, rest);
+    router.push(path);
   };
 
   const fields = [b.name, b.phone, b.email, b.address, b.state, b.pincode, b.gstin, b.logo, b.signature, b.bank_name, b.account_no, b.upi];
   const pct = Math.round((fields.filter(Boolean).length / fields.length) * 100);
-  const shareCard = () => {
-    tap();
-    Share.share({
-      message: [b.name, b.tagline, b.gstin && `GSTIN: ${b.gstin}`, b.phone && `Phone: ${b.phone}`, b.email && `Email: ${b.email}`, b.address].filter(Boolean).join('\n'),
-    });
-  };
-
   const save = async () => {
     if (!b.name.trim()) return Alert.alert('Business name', 'Your business needs a name.');
     setSaving(true);
@@ -56,43 +93,43 @@ export default function BusinessProfile() {
     router.back();
   };
 
+  const found = logoColors(b.logo_colors);
+  /** Puts the tapped logo colour first; the strongest other one becomes the second colour. */
+  const setMain = (c: string) => {
+    const logo_colors = [c, ...found.filter((x) => x !== c)].join(',');
+    setB({ ...b, logo_colors, color: logo_colors.split(',').slice(0, 2).join('|') });
+  };
+
   return (
     <Screen scrollEnabled={!drawing} footer={<Button title="Save profile" icon="checkmark" onPress={save} loading={saving} style={{ flex: 1 }} />}>
       {/* iOS full-screen swipe-back would steal left-to-right signature strokes. */}
       <Stack.Screen options={{ gestureEnabled: tab !== 'sign', fullScreenGestureEnabled: tab !== 'sign' }} />
-      {/* visiting card preview */}
-      <View style={styles.vcard}>
-        <View style={styles.vStripe} />
-        <View style={styles.vStripe2} />
-        <Row gap={14} style={{ alignItems: 'flex-start' }}>
+      {reading && b.logo ? <LogoPalette logo={b.logo} onDone={onLogoRead} /> : null}
+
+      <Card>
+        <Row gap={14}>
+          <Pressable accessibilityRole="button" accessibilityLabel={b.logo ? 'Change logo' : 'Add logo'} onPress={pickLogo} style={styles.logo}>
+            {b.logo ? <Image source={{ uri: b.logo }} style={{ width: 60, height: 60 }} resizeMode="contain" /> : <Avatar name={b.name} size={60} />}
+          </Pressable>
           <View style={{ flex: 1 }}>
-            <T style={styles.vName} numberOfLines={2}>{(b.name || 'Your Business').toUpperCase()}</T>
-            {b.gstin ? <T v="small" style={{ fontSize: 10.5, marginTop: 2 }}>GSTIN: {b.gstin}</T> : null}
+            <T v="h3">{b.logo ? 'Your logo' : 'Add your logo'}</T>
+            <T v="small">{b.logo ? (found.length ? (b.color.startsWith(found[0]) ? 'Bills and card use these colours.' : 'Tap a colour to use it on bills and card.') : 'Shown on your bills and card.') : 'Bills and visiting card will take its colours.'}</T>
+            {found.length ? <Row gap={2} style={{ marginTop: 4, marginLeft: -4 }}>{found.map((c) => <Swatch key={c} color={c} size={18} on={b.color.startsWith(c)} onPress={() => setMain(c)} />)}</Row> : null}
           </View>
-          <Pressable onPress={pickLogo} style={styles.logo}>
-            {b.logo ? <Image source={{ uri: b.logo }} style={{ width: 52, height: 52, borderRadius: 26 }} /> : <Avatar name={b.name} size={52} />}
-            <View style={styles.cam}><Ionicons name="camera" size={12} color={colors.ink} /></View>
-          </Pressable>
         </Row>
-        <View style={{ marginTop: 14, gap: 4, borderLeftWidth: 2, borderLeftColor: colors.accent, paddingLeft: 10 }}>
-          {b.phone ? <Row gap={6}><Ionicons name="call-outline" size={12} color={colors.accent} /><T v="small" style={{ fontSize: 11 }}>{b.phone}</T></Row> : null}
-          {b.email ? <Row gap={6}><Ionicons name="mail-outline" size={12} color={colors.accent} /><T v="small" style={{ fontSize: 11 }}>{b.email}</T></Row> : null}
-          {b.address ? <Row gap={6}><Ionicons name="location-outline" size={12} color={colors.accent} /><T v="small" style={{ fontSize: 11, flex: 1 }} numberOfLines={2}>{b.address}</T></Row> : null}
-        </View>
-        {b.logo ? (
-          <Pressable onPress={() => setB({ ...b, logo: '' })} style={{ marginTop: 10 }}>
-            <T v="label" style={{ fontSize: 11.5 }}>Remove logo</T>
-          </Pressable>
-        ) : null}
-      </View>
-      <Pressable style={styles.shareCard} onPress={shareCard}>
-        <Ionicons name="arrow-redo" size={16} color="#fff" />
-        <T style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 14 }}>Share Card</T>
+        <Row gap={8} style={{ marginTop: 12 }}>
+          <Button kind="ghost" title={b.logo ? 'Change logo' : 'Upload logo'} icon="image-outline" onPress={pickLogo} style={{ flex: 1 }} />
+          {b.logo ? <Button kind="ghost" title="Remove" onPress={removeLogo} /> : null}
+        </Row>
+      </Card>
+
+      <Pressable accessibilityRole="button" accessibilityLabel="Edit visiting card" onPress={() => open('/card')} style={{ marginTop: 14, alignItems: 'center' }}>
+        <CardView biz={b} options={card} width={getCard(card.template).vertical ? width * 0.5 : width} />
       </Pressable>
-      <Row gap={8} style={{ marginTop: 14 }}>
-        <Ionicons name="bulb-outline" size={18} color={colors.gold} />
-        <T v="small" style={{ fontSize: 11.5, flex: 1 }}>Businesses that share a visiting card get noticed more often.</T>
-      </Row>
+      <Card style={{ padding: 6, marginTop: 12 }}>
+        <ListRow icon="id-card-outline" title="Visiting card" subtitle={`${getCard(card.template).name} · ${CARD_TEMPLATES.length} designs to choose from`} onPress={() => open('/card')} />
+        <ListRow icon="receipt-outline" title="Bill design" subtitle={`${getTemplate(b.template).name} · ${TEMPLATES.length} designs, A4 to receipt roll`} onPress={() => open('/invoice/preview')} />
+      </Card>
       <T v="small" style={{ marginTop: 14, fontSize: 12.5, color: colors.text }}>Profile {pct}% complete.</T>
       <View style={styles.bar}><View style={[styles.barFill, { width: `${pct}%` }]} /></View>
 
@@ -155,25 +192,7 @@ export default function BusinessProfile() {
 }
 
 const styles = StyleSheet.create({
-  vcard: { backgroundColor: '#fff', borderRadius: 10, padding: 18, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  vStripe: { position: 'absolute', right: -40, top: -30, width: 160, height: 60, backgroundColor: colors.tintSoft, transform: [{ rotate: '35deg' }] },
-  vStripe2: { position: 'absolute', right: -60, top: 10, width: 160, height: 18, backgroundColor: colors.tint, opacity: 0.5, transform: [{ rotate: '35deg' }] },
-  vName: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
-  shareCard: { flexDirection: 'row', gap: 8, alignSelf: 'center', alignItems: 'center', marginTop: -18, height: 40, paddingHorizontal: 20, borderRadius: 999, backgroundColor: colors.ink },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.paperSunk, marginTop: 8 },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
-  logo: { borderRadius: 26 },
-  cam: {
-    position: 'absolute',
-    right: -4,
-    bottom: -4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.tint,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
+  logo: { width: 72, height: 72, borderRadius: radius.l, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 });

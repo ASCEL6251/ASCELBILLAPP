@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { memo, useMemo, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Glyph } from '@/components/Glyph';
-import { AppHeader, FabPill, IconTile, QuickLinks, SectionTitle, Stat, TinyIcon } from '@/components/kit';
+import { AppHeader, FabPill, IconTile, KpiCell, TileGrid, SectionTitle, Stat, TinyIcon } from '@/components/kit';
 import { Empty, tap } from '@/components/ui';
 import { getBusiness, listItems } from '@/db/repo';
 import type { Item } from '@/db/types';
@@ -49,22 +49,21 @@ export default function Items() {
 
   const header = (
     <View>
-      <View style={styles.sumRow}>
-        <SumCard label="Items" value={String(summary.count)} tone={colors.accent} icon="items" />
-        <SumCard label="Stock value" value={moneyShort(summary.value, cur)} tone={colors.success} icon="layers" onPress={() => router.push('/stock-summary')} />
-        <SumCard label="Low stock" value={String(summary.low)} tone={summary.low ? colors.danger : colors.textFaint} icon="alert" onPress={() => setFilter('low')} />
+      <View style={styles.strip}>
+        <KpiCell label="Items" value={String(summary.count)} hint="in your list" />
+        <KpiCell label="Stock value" value={moneyShort(summary.value, cur)} hint="at cost" onPress={() => router.push('/stock-summary')} />
+        <KpiCell label="Low stock" value={String(summary.low)} hint={summary.low ? 'to reorder' : 'all good'} alert={!!summary.low} last onPress={() => setFilter('low')} />
       </View>
-      <QuickLinks
-        style={{ marginTop: 2 }}
+      <TileGrid
+        style={{ marginTop: 10, marginBottom: 10 }}
         links={[
-          { icon: 'store', label: 'Online Store', onPress: () => router.push('/feature?key=store'), tone: '#8D7FE0' },
+          { icon: 'store', label: 'Online Store', onPress: () => router.push('/feature?key=store'), tone: colors.violet },
           { icon: 'layers', label: 'Stock Summary', onPress: () => router.push('/stock-summary'), tone: colors.success },
           { icon: 'importIn', label: 'Import Items', onPress: () => router.push('/import-items') },
           { icon: 'exportOut', label: 'Export Items', onPress: () => router.push('/export-items') },
           { icon: 'trend', label: 'Item wise PnL', onPress: () => router.push('/report?tab=item'), tone: colors.success },
           { icon: 'alert', label: 'Low Stock', onPress: () => router.push('/stock-summary?low=1'), tone: colors.danger },
           { icon: 'info', label: 'Item Details', onPress: () => router.push('/export-items?view=1') },
-          { icon: 'fields', label: 'Extra Fields', onPress: () => router.push('/prefs?group=item'), tone: colors.gold },
           { icon: 'sliders', label: 'Item Settings', onPress: () => router.push('/prefs?group=item'), tone: colors.warn },
         ]}
       />
@@ -117,23 +116,13 @@ export default function Items() {
   );
 }
 
-function SumCard({ label, value, tone, icon, onPress }: { label: string; value: string; tone: string; icon: 'items' | 'layers' | 'alert'; onPress?: () => void }) {
-  return (
-    <Pressable disabled={!onPress} onPress={() => { tap(); onPress?.(); }} style={({ pressed }) => [styles.sum, pressed && { opacity: 0.85 }]}>
-      <Glyph name={icon} size={18} accent={tone} />
-      <Text style={[styles.sumVal, { color: tone === colors.textFaint ? colors.ink : tone }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-      <Text style={styles.sumLabel}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const ItemCard = memo(function ItemCard({ item, cur, onShare }: { item: Item; cur: string; onShare: () => void }) {
   const low = !item.is_service && item.stock <= item.min_stock;
   const margin = item.sale_price > 0 && item.purchase_price > 0 ? ((item.sale_price - item.purchase_price) / item.sale_price) * 100 : null;
   return (
     <Pressable onPress={() => { tap(); router.push(`/item/${item.id}`); }} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <IconTile name={item.is_service ? 'tools' : 'items'} tone={item.is_service ? '#8D7FE0' : colors.accent} size={42} />
+        <IconTile name={item.is_service ? 'tools' : 'items'} tone={item.is_service ? colors.violet : colors.accent} size={42} />
         <View style={{ flex: 1 }}>
           <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
           <Text style={styles.sub} numberOfLines={1}>
@@ -165,21 +154,18 @@ const ItemCard = memo(function ItemCard({ item, cur, onShare }: { item: Item; cu
 });
 
 const styles = StyleSheet.create({
-  sumRow: { flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 4 },
-  sum: { flex: 1, backgroundColor: colors.card, borderRadius: 18, padding: 12, borderWidth: 1, borderColor: colors.line, gap: 2 },
-  sumVal: { fontFamily: fonts.bold, fontSize: 18, marginTop: 6, fontVariant: ['tabular-nums'] },
-  sumLabel: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textMuted },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, marginHorizontal: 16, paddingHorizontal: 14, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.line },
-  searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 14.5, color: colors.text, paddingVertical: 0 },
+  strip: { flexDirection: 'row', marginHorizontal: 16, marginTop: 4, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 42, marginHorizontal: 16, paddingHorizontal: 14, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line },
+  searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.text, paddingVertical: 0 },
   chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10 },
-  chip: { height: 34, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.textMuted },
-  chipTextOn: { color: '#fff', fontFamily: fonts.semibold },
-  card: { backgroundColor: colors.card, borderRadius: 18, padding: 14, marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderColor: colors.line },
-  name: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  chip: { height: 32, paddingHorizontal: 11, borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.tintSoft, borderColor: colors.accent },
+  chipText: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.textMuted },
+  chipTextOn: { color: colors.accentText },
+  card: { backgroundColor: colors.card, borderRadius: 10, padding: 14, marginHorizontal: 16, marginTop: 10, borderWidth: 1, borderColor: colors.line },
+  name: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   sub: { fontFamily: fonts.body, fontSize: 12, color: colors.textFaint, marginTop: 3 },
-  stats: { flexDirection: 'row', marginTop: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong },
+  stats: { flexDirection: 'row', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.lineSubtle },
   statLabel: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint },
   stock: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, marginTop: 3 },
   stockText: { fontFamily: fonts.semibold, fontSize: 13.5, fontVariant: ['tabular-nums'] },

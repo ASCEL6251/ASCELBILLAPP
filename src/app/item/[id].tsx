@@ -47,9 +47,9 @@ export default function ItemDetail() {
           {low ? <Badge label="Low stock" tone="danger" /> : null}
         </Row>
         <Row gap={10} style={{ marginTop: 16 }}>
-          <Card dark style={{ flex: 1 }}>
-            <T v="eyebrow" style={{ color: colors.tint }}>{item.is_service ? 'Type' : 'In stock'}</T>
-            <T v="title" style={{ color: colors.onInk, marginTop: 4 }}>{item.is_service ? 'Service' : `${item.stock} ${item.unit}`}</T>
+          <Card style={{ flex: 1 }}>
+            <T v="eyebrow">{item.is_service ? 'Type' : 'In stock'}</T>
+            <T v="title" style={{ marginTop: 4 }}>{item.is_service ? 'Service' : `${item.stock} ${item.unit}`}</T>
           </Card>
           <Card style={{ flex: 1 }}>
             <T v="eyebrow">Margin</T>

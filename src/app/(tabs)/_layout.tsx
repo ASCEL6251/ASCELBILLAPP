@@ -1,7 +1,9 @@
-import { Redirect, Tabs } from 'expo-router';
-import React from 'react';
+import { Redirect, router, Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AddTxnSheet } from '@/components/AddTxnSheet';
 import { Glyph, GlyphName } from '@/components/Glyph';
 import { tap } from '@/components/ui';
 import { getBusiness } from '@/db/repo';
@@ -13,45 +15,73 @@ const TABS: Record<string, { label: string; icon: GlyphName }> = {
   dashboard: { label: 'Insights', icon: 'insights' },
   items: { label: 'Items', icon: 'items' },
   menu: { label: 'More', icon: 'more' },
-  pro: { label: 'Pro', icon: 'pro' },
 };
 
 type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const [addOpen, setAddOpen] = useState(false);
+  const current = state.routes[state.index]?.name;
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom - 10, 8) }]}>
       <View style={styles.bar}>
-        {state.routes.map((r, i) => {
+        {state.routes.map((r) => {
           const meta = TABS[r.name];
           if (!meta) return null;
-          const focused = state.index === i;
-          const isPro = r.name === 'pro';
+          // Pro opens from More, so More stays lit while it is showing.
+          const focused = current === r.name || (r.name === 'menu' && current === 'pro');
           return (
+            <React.Fragment key={r.key}>
+            {r.name === 'items' ? <CreateButton onPress={() => setAddOpen(true)} /> : null}
             <Pressable
-              key={r.key}
+              accessibilityRole="tab"
+              accessibilityLabel={meta.label}
+              accessibilityState={{ selected: focused }}
               style={styles.tab}
               onPress={() => {
-                if (focused) return;
+                if (current === r.name) return;
                 tap();
                 navigateToTab(r.key);
               }}
             >
-              <View style={[styles.iconPill, focused && { backgroundColor: isPro ? colors.goldSoft : colors.tintSoft }]}>
+              <View style={[styles.iconPill, focused && { backgroundColor: colors.active }]}>
                 <Glyph
                   name={meta.icon}
                   size={22}
-                  color={focused ? colors.ink : colors.textFaint}
-                  accent={isPro ? colors.gold : focused ? colors.accent : colors.paperSunk}
+                  color={focused ? colors.accentText : colors.textMuted}
+                  accent={focused ? colors.tint : colors.lineStrong}
                   weight={focused ? 1.9 : 1.6}
                 />
               </View>
-              <Text style={[styles.label, focused && { color: colors.ink, fontFamily: fonts.semibold }]}>{meta.label}</Text>
+              <Text style={[styles.label, focused && { color: colors.text, fontFamily: fonts.medium }]}>{meta.label}</Text>
             </Pressable>
+            </React.Fragment>
           );
         })}
       </View>
+      <AddTxnSheet visible={addOpen} onClose={() => setAddOpen(false)} />
+    </View>
+  );
+}
+
+/** Centre button: tap to choose what to create, hold to jump straight into a sale bill. */
+function CreateButton({ onPress }: { onPress: () => void }) {
+  return (
+    <View style={styles.tab}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Create new"
+        accessibilityHint="Hold to start a sale bill"
+        hitSlop={8}
+        onPress={() => { tap(); onPress(); }}
+        onLongPress={() => { tap(); router.push('/invoice/new?type=sale'); }}
+        style={({ pressed }) => pressed && { transform: [{ scale: 0.94 }] }}
+      >
+        <View style={styles.create}>
+          <Ionicons name="add" size={24} color="#fff" />
+        </View>
+      </Pressable>
     </View>
   );
 }
@@ -72,21 +102,10 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: colors.canvas, paddingHorizontal: 12, paddingTop: 6 },
-  bar: {
-    flexDirection: 'row',
-    backgroundColor: colors.card,
-    borderRadius: 24,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: colors.line,
-    shadowColor: '#1D2D3D',
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
+  wrap: { backgroundColor: colors.canvas, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 6 },
+  bar: { flexDirection: 'row', paddingHorizontal: 8 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  iconPill: { width: 50, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: fonts.medium, fontSize: 11, color: colors.textFaint },
+  create: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  iconPill: { width: 46, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textMuted },
 });

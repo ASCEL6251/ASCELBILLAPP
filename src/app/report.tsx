@@ -75,10 +75,10 @@ export default function Report() {
 
       {data && tab === 'overview' ? (
         <>
-          <Card dark style={{ marginTop: 16 }}>
-            <T v="eyebrow" style={{ color: colors.tint }}>Net profit (est.)</T>
-            <T v="display" style={{ color: net >= 0 ? colors.onInk : '#F0A39B', marginTop: 6 }}>{money(net, cur)}</T>
-            <T v="small" style={{ color: colors.onInkMuted, fontSize: 12 }}>Sales − GST − cost of goods − expenses</T>
+          <Card style={{ marginTop: 16 }}>
+            <T v="eyebrow">Net profit (est.)</T>
+            <T v="display" style={{ color: net >= 0 ? colors.text : colors.danger, marginTop: 6 }}>{money(net, cur)}</T>
+            <T v="small" style={{ fontSize: 12 }}>Sales − GST − cost of goods − expenses</T>
           </Card>
           <Card style={{ marginTop: 12 }}>
             <KV k={`Sales (${data.count} invoices)`} v={money(data.sales, cur)} />

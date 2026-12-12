@@ -2,15 +2,14 @@
 // balance card, transaction cards, menu rows and the floating action button.
 // Everything is drawn with Ascel's own Glyph icon set in the Ascelstack palette.
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { memo, ReactNode, useState } from 'react';
-import { Image, LayoutAnimation, Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ComponentProps, memo, ReactNode, useState } from 'react';
+import { Image, LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Business, DocType, Invoice } from '@/db/types';
 import { docMeta } from '@/lib/docs';
 import { dateLabel, money } from '@/lib/format';
-import { colors, fonts } from '@/lib/theme';
+import { colors, fonts, shadow } from '@/lib/theme';
 import { Glyph, GlyphName } from './Glyph';
 import { Mark, tap } from './ui';
 
@@ -34,7 +33,7 @@ export function docTone(t: DocType) {
   return m.side === 'purchase' ? colors.warn : colors.success;
 }
 
-/* ---------- Icon tile: soft rounded square holding a glyph ---------- */
+/* ---------- Icon tile: neutral bordered box holding a glyph; `tone` only fills a solid tile ---------- */
 
 export const IconTile = memo(function IconTile({
   name,
@@ -54,13 +53,15 @@ export const IconTile = memo(function IconTile({
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.32,
-        backgroundColor: solid ? tone : tone + '1A',
+        borderRadius: 8,
+        backgroundColor: solid ? tone : colors.canvas,
+        borderWidth: solid ? 0 : 1,
+        borderColor: colors.lineSubtle,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Glyph name={name} size={glyph ?? Math.round(size * 0.56)} color={solid ? '#fff' : colors.ink} accent={solid ? 'rgba(255,255,255,0.45)' : tone} />
+      <Glyph name={name} size={glyph ?? Math.round(size * 0.5)} color={solid ? '#fff' : colors.ink} accent={solid ? 'rgba(255,255,255,0.45)' : colors.tint} />
     </View>
   );
 });
@@ -143,6 +144,7 @@ export function BalanceCard({
   onGet,
   onGive,
   style,
+  footer,
 }: {
   get: number;
   give: number;
@@ -150,52 +152,74 @@ export function BalanceCard({
   onGet?: () => void;
   onGive?: () => void;
   style?: StyleProp<ViewStyle>;
+  /** Replaces the net position row. */
+  footer?: ReactNode;
 }) {
-  const total = get + give;
-  const getPct = total > 0 ? get / total : 0.5;
   const net = get - give;
   return (
-    <LinearGradient colors={[colors.inkRaised, colors.inkDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bal, style]}>
-      <View style={styles.balGlow} />
+    <View style={[styles.strip, style]}>
       <View style={{ flexDirection: 'row' }}>
-        <Pressable style={{ flex: 1 }} onPress={onGet && (() => { tap(); onGet(); })}>
-          <View style={styles.balHead}>
-            <View style={[styles.balDot, { backgroundColor: '#5CC79C' }]}>
-              <Ionicons name="arrow-down" size={11} color={colors.inkDeep} />
-            </View>
-            <Text style={styles.balLabel}>You&apos;ll get</Text>
-          </View>
-          <Text style={[styles.balVal, { color: '#7FE0B6' }]} numberOfLines={1} adjustsFontSizeToFit>{money(get, currency, 0)}</Text>
-          <Text style={styles.balHint}>Customers owe you</Text>
-        </Pressable>
-        <View style={styles.balDivider} />
-        <Pressable style={{ flex: 1, paddingLeft: 16 }} onPress={onGive && (() => { tap(); onGive(); })}>
-          <View style={styles.balHead}>
-            <View style={[styles.balDot, { backgroundColor: '#F08A7E' }]}>
-              <Ionicons name="arrow-up" size={11} color={colors.inkDeep} />
-            </View>
-            <Text style={styles.balLabel}>You&apos;ll give</Text>
-          </View>
-          <Text style={[styles.balVal, { color: '#FFB0A6' }]} numberOfLines={1} adjustsFontSizeToFit>{money(give, currency, 0)}</Text>
-          <Text style={styles.balHint}>You owe suppliers</Text>
-        </Pressable>
+        <KpiCell big label="You'll get" value={money(get, currency, 0)} hint="Customers owe you" icon="arrow-down" tone={colors.success} onPress={onGet} />
+        <KpiCell big label="You'll give" value={money(give, currency, 0)} hint="You owe suppliers" icon="arrow-up" tone={colors.danger} onPress={onGive} last />
       </View>
-      <View style={styles.balBar}>
-        <View style={{ flex: Math.max(getPct, 0.02), backgroundColor: '#5CC79C', borderRadius: 3 }} />
-        <View style={{ width: 3 }} />
-        <View style={{ flex: Math.max(1 - getPct, 0.02), backgroundColor: '#F08A7E', borderRadius: 3 }} />
-      </View>
-      <Text style={styles.balNet}>
-        Net position{'  '}
-        <Text style={{ fontFamily: fonts.semibold, color: net >= 0 ? '#7FE0B6' : '#FFB0A6' }}>
-          {net >= 0 ? '+' : '−'}{money(Math.abs(net), currency, 0)}
-        </Text>
-      </Text>
-    </LinearGradient>
+      {footer ?? (
+        <View style={styles.stripNet}>
+          <Text style={styles.kpiLabel}>Net position</Text>
+          <Text style={[styles.stripNetVal, { color: net >= 0 ? colors.success : colors.danger }]}>
+            {net >= 0 ? '+' : '−'}{money(Math.abs(net), currency, 0)}
+          </Text>
+        </View>
+      )}
+    </View>
   );
 }
 
-/* ---------- Action tiles (scrollable row) ---------- */
+/** A row of joined cells under the two balances. */
+export function KpiRow({ children }: { children: ReactNode }) {
+  return <View style={styles.stripRow}>{children}</View>;
+}
+
+/** One cell of a joined KPI strip: label, number, small footnote. */
+export function KpiCell({
+  label,
+  value,
+  hint,
+  icon,
+  tone,
+  alert,
+  big,
+  last,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  icon?: ComponentProps<typeof Ionicons>['name'];
+  tone?: string;
+  alert?: boolean;
+  big?: boolean;
+  last?: boolean;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[label, value, hint].filter(Boolean).join(', ')}
+      disabled={!onPress}
+      onPress={() => { tap(); onPress?.(); }}
+      style={({ pressed }) => [styles.kpiCell, big && { paddingVertical: 14 }, last && { borderRightWidth: 0 }, pressed && { backgroundColor: colors.canvas }]}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        {icon ? <Ionicons name={icon} size={13} color={tone} /> : null}
+        <Text style={styles.kpiLabel} numberOfLines={1}>{label}</Text>
+      </View>
+      <Text style={[styles.kpiVal, big && { fontSize: 22 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      {hint ? <Text style={[styles.kpiHint, alert && { color: colors.warn, fontFamily: fonts.medium }]} numberOfLines={1}>{hint}</Text> : null}
+    </Pressable>
+  );
+}
+
+/* ---------- Action tiles (fixed grid) ---------- */
 
 export interface QuickLink {
   icon: GlyphName;
@@ -204,22 +228,22 @@ export interface QuickLink {
   tone?: string;
 }
 
-export function QuickLinks({ title, links, style }: { title?: string; links: QuickLink[]; style?: StyleProp<ViewStyle> }) {
+/** Four-across grid. `bare` drops the card when it already sits inside one. */
+export function TileGrid({ links, style, bare }: { links: QuickLink[]; style?: StyleProp<ViewStyle>; bare?: boolean }) {
   return (
-    <View style={style}>
-      {title ? <Text style={styles.sectionTitle}>{title}</Text> : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tilesRow}>
-        {links.map((l) => (
-          <Pressable
-            key={l.label}
-            onPress={() => { tap(); l.onPress(); }}
-            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-          >
-            <IconTile name={l.icon} tone={l.tone} size={42} />
-            <Text style={styles.tileLabel} numberOfLines={2}>{l.label}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+    <View style={[!bare && styles.card, !bare && { padding: 6 }, { flexDirection: 'row', flexWrap: 'wrap' }, style]}>
+      {links.map((l) => (
+        <Pressable
+          key={l.label}
+          accessibilityRole="button"
+          accessibilityLabel={l.label}
+          onPress={() => { tap(); l.onPress(); }}
+          style={({ pressed }) => [styles.gridCell, pressed && styles.pressed]}
+        >
+          <IconTile name={l.icon} tone={l.tone} size={42} />
+          <Text style={styles.tileLabel} numberOfLines={2}>{l.label}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -301,12 +325,10 @@ export function FabPill({ label, icon, onPress, bottom = 18 }: { label: string; 
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', alignItems: 'flex-end', paddingBottom: bottom, paddingRight: 16 }]}>
       <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => [pressed && { transform: [{ scale: 0.96 }] }]}>
-        <LinearGradient colors={[colors.accent, colors.ink]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fab}>
-          <View style={styles.fabPlus}>
-            <Ionicons name="add" size={20} color={colors.ink} />
-          </View>
+        <View style={styles.fab}>
+          <Ionicons name="add" size={19} color="#fff" />
           <Text style={styles.fabText}>{label}</Text>
-        </LinearGradient>
+        </View>
       </Pressable>
     </View>
   );
@@ -396,7 +418,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
 export function MenuGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ marginTop: 18 }}>
-      <Text style={[styles.sectionTitle, { marginHorizontal: 20, marginBottom: 8 }]}>{title}</Text>
+      <Text style={[styles.groupLabel, { marginHorizontal: 18, marginBottom: 7 }]}>{title}</Text>
       <View style={[styles.card, { paddingVertical: 4, paddingHorizontal: 0, marginTop: 0 }]}>{children}</View>
     </View>
   );
@@ -470,35 +492,33 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, backgroundColor: colors.canvas, gap: 8 },
   headerLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  logo: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
-  hello: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
-  headerTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.ink, letterSpacing: -0.3, marginTop: 1 },
-  headerBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
+  logo: { width: 38, height: 38, borderRadius: 8, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
+  hello: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textMuted },
+  headerTitle: { fontFamily: fonts.bold, fontSize: 16.5, color: colors.text, letterSpacing: -0.3, marginTop: 1 },
+  headerBtn: { width: 38, height: 38, borderRadius: 8, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
   segWrap: { paddingHorizontal: 16, paddingBottom: 8, backgroundColor: colors.canvas },
-  seg: { flexDirection: 'row', backgroundColor: '#DCE5F0', borderRadius: 14, padding: 4 },
-  segItem: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: colors.card, shadowColor: '#1D2D3D', shadowOpacity: 0.1, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  segText: { fontFamily: fonts.medium, fontSize: 13.5, color: colors.textMuted },
-  segTextOn: { fontFamily: fonts.semibold, color: colors.ink },
-  bal: { marginHorizontal: 16, marginTop: 6, borderRadius: 22, padding: 18, overflow: 'hidden' },
-  balGlow: { position: 'absolute', width: 220, height: 220, borderRadius: 110, backgroundColor: colors.accent, opacity: 0.22, right: -80, top: -110 },
-  balHead: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  balDot: { width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  balLabel: { fontFamily: fonts.medium, fontSize: 13, color: colors.onInkMuted },
-  balVal: { fontFamily: fonts.bold, fontSize: 24, marginTop: 8, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
-  balHint: { fontFamily: fonts.body, fontSize: 11.5, color: colors.onInkMuted, marginTop: 2, opacity: 0.8 },
-  balDivider: { width: StyleSheet.hairlineWidth, backgroundColor: colors.lineOnInk, marginVertical: 2 },
-  balBar: { flexDirection: 'row', height: 6, marginTop: 16 },
-  balNet: { fontFamily: fonts.body, fontSize: 12, color: colors.onInkMuted, marginTop: 10 },
-  sectionTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, letterSpacing: -0.1 },
+  seg: { flexDirection: 'row', backgroundColor: colors.sunken, borderRadius: 9, padding: 3 },
+  segItem: { flex: 1, height: 34, borderRadius: 7, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: colors.card, borderColor: colors.line, ...shadow.card },
+  segText: { fontFamily: fonts.body, fontSize: 13, color: colors.textMuted },
+  segTextOn: { fontFamily: fonts.medium, color: colors.text },
+  strip: { marginHorizontal: 16, marginTop: 4, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  stripRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.lineSubtle },
+  stripNet: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.lineSubtle },
+  stripNetVal: { fontFamily: fonts.semibold, fontSize: 14, fontVariant: ['tabular-nums'] },
+  kpiCell: { flex: 1, paddingHorizontal: 14, paddingVertical: 10, borderRightWidth: 1, borderRightColor: colors.lineSubtle },
+  kpiLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
+  kpiVal: { fontFamily: fonts.semibold, fontSize: 17, color: colors.text, letterSpacing: -0.4, marginTop: 4, marginBottom: 2, fontVariant: ['tabular-nums'] },
+  kpiHint: { fontFamily: fonts.body, fontSize: 11, color: colors.textFaint },
+  sectionTitle: { fontFamily: fonts.semibold, fontSize: 13.5, color: colors.text },
+  groupLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textFaint },
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 20, marginTop: 18, marginBottom: 2 },
-  secAction: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent },
-  tilesRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 10 },
-  tile: { width: 84, backgroundColor: colors.card, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: colors.line },
-  tileLabel: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.text, textAlign: 'center', lineHeight: 14 },
+  secAction: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.accentText },
+  gridCell: { width: '25%', alignItems: 'center', paddingVertical: 8, gap: 6 },
+  tileLabel: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted, textAlign: 'center', lineHeight: 14 },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 18,
+    borderRadius: 10,
     padding: 16,
     marginHorizontal: 16,
     marginTop: 10,
@@ -506,30 +526,29 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   panelHead: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 8 },
-  panelTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  panelTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
   panelSub: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, marginTop: 2 },
   statLabel: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint },
   statValue: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text, marginTop: 3, fontVariant: ['tabular-nums'] },
   status: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
-  statusText: { fontFamily: fonts.semibold, fontSize: 11 },
-  fab: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 54, paddingLeft: 8, paddingRight: 20, borderRadius: 20, shadowColor: '#1D2D3D', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
-  fabPlus: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  fabText: { color: '#fff', fontFamily: fonts.semibold, fontSize: 15 },
-  txn: { paddingVertical: 14, paddingHorizontal: 14 },
-  txnName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
-  txnMeta: { fontFamily: fonts.body, fontSize: 12, color: colors.textFaint, marginTop: 3 },
-  txnAmt: { fontFamily: fonts.bold, fontSize: 15.5, color: colors.ink, fontVariant: ['tabular-nums'] },
-  txnFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong },
-  txnBal: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted },
-  tiny: { width: 34, height: 30, borderRadius: 10, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
+  statusText: { fontFamily: fonts.medium, fontSize: 11 },
+  fab: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingLeft: 12, paddingRight: 16, borderRadius: 10, backgroundColor: colors.accent, ...shadow.lift },
+  fabText: { color: '#fff', fontFamily: fonts.medium, fontSize: 14 },
+  txn: { paddingVertical: 12, paddingHorizontal: 12, marginTop: 8 },
+  txnName: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+  txnMeta: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint, marginTop: 3 },
+  txnAmt: { fontFamily: fonts.semibold, fontSize: 14.5, color: colors.text, fontVariant: ['tabular-nums'] },
+  txnFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: colors.lineSubtle },
+  txnBal: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted },
+  tiny: { width: 32, height: 30, borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 10 },
-  menuLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-  menuHr: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 64, marginRight: 14 },
-  subWrap: { marginLeft: 64, marginRight: 14, marginBottom: 8, backgroundColor: colors.canvas, borderRadius: 12, paddingVertical: 4 },
+  menuLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+  menuHr: { height: 1, backgroundColor: colors.lineSubtle, marginLeft: 64, marginRight: 14 },
+  subWrap: { marginLeft: 64, marginRight: 14, marginBottom: 8, backgroundColor: colors.canvas, borderRadius: 8, paddingVertical: 4 },
   subRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 11, gap: 10 },
-  subBullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.tint },
-  subLabel: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.text },
+  subBullet: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.lineStrong },
+  subLabel: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, color: colors.text },
   subHint: { fontSize: 11.5, color: colors.textMuted },
   pro: { backgroundColor: colors.goldSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   proText: { fontFamily: fonts.bold, fontSize: 9.5, color: colors.warn, letterSpacing: 0.6 },

@@ -100,6 +100,7 @@ export function initials(name: string) {
   return name
     .trim()
     .split(/\s+/)
+    .filter((w) => /[\p{L}\p{N}]/u.test(w[0] ?? '')) // "Chowdhury & Co." is CC, not C&
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('');

@@ -2,16 +2,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ActionSheetIOS, Alert, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { AddTxnSheet } from '@/components/AddTxnSheet';
+import { ActionPanel, ShortcutSheet } from '@/components/ActionPanel';
 import { Glyph } from '@/components/Glyph';
-import { AppHeader, BalanceCard, FabPill, PillTabs, QuickLinks, SectionTitle, TxnCard } from '@/components/kit';
+import { AppHeader, BalanceCard, KpiCell, KpiRow, PillTabs, SectionTitle, TxnCard } from '@/components/kit';
 import { Empty, tap } from '@/components/ui';
-import { deleteInvoice, getBusiness, getInvoice, listInvoices, listParties } from '@/db/repo';
+import { deleteInvoice, getBusiness, getInvoice, getPrefs, homePulse, listInvoices, listParties, setPref } from '@/db/repo';
 import type { DocType, Invoice, PartyWithBalance } from '@/db/types';
 import { DOCS, DOC_TYPES } from '@/lib/docs';
-import { dateLabel, money } from '@/lib/format';
+import { dateLabel, money, moneyShort } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { printInvoice, sharePdf } from '@/lib/pdf';
+import { SHORTCUT_PREF, SHORTCUTS, readShortcuts, type Shortcut } from '@/lib/shortcuts';
 import { colors, fonts } from '@/lib/theme';
 
 type Tab = 'txn' | 'party';
@@ -34,18 +35,29 @@ export default function Home() {
   const [pq, setPq] = useState('');
   const [type, setType] = useState<DocType | 'all'>('all');
   const [sort, setSort] = useState<PartySort>('recent');
-  const [addOpen, setAddOpen] = useState(false);
+  const [overdue, setOverdue] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [pins, setPins] = useState<string[] | null>(null);
 
   const { data, db, reload } = useData(
     async (db) => ({
       biz: await getBusiness(db),
-      invoices: await listInvoices(db, { q, type }),
+      invoices: await listInvoices(db, { q, type, overdue }),
       parties: await listParties(db, ''),
+      pulse: await homePulse(db),
+      pins: readShortcuts((await getPrefs(db))[SHORTCUT_PREF]),
     }),
-    [q, type],
+    [q, type, overdue],
   );
   const biz = data?.biz;
   const cur = biz?.currency ?? '₹';
+
+  const pinned = pins ?? data?.pins ?? [];
+  const savePins = (keys: string[]) => {
+    setPins(keys);
+    setPref(db, SHORTCUT_PREF, keys.join(',')).catch((e) => Alert.alert('Could not save shortcuts', String(e?.message ?? e)));
+  };
+  const pick = (t: DocType | 'all') => { setOverdue(false); setType(t); };
 
   const totals = useMemo(() => {
     let get = 0;
@@ -105,6 +117,10 @@ export default function Home() {
     }
   };
 
+  // Bill themes preview on the newest bill when there is one.
+  const openShortcut = (x: Shortcut) =>
+    router.push((x.key === 'themes' && data?.invoices[0] ? `/invoice/preview?id=${data.invoices[0].id}` : x.href) as any);
+
   const balance = (
     <BalanceCard
       get={totals.get}
@@ -112,43 +128,52 @@ export default function Home() {
       currency={cur}
       onGet={() => { setSort('amount'); setTab('party'); }}
       onGive={() => { setSort('amount'); setTab('party'); }}
+      footer={
+        <KpiRow>
+          <KpiCell label="Sold today" value={moneyShort(data?.pulse.soldToday ?? 0, cur)} hint={`${data?.pulse.billsToday ?? 0} ${data?.pulse.billsToday === 1 ? 'bill' : 'bills'}`} onPress={() => router.push('/report?tab=sale')} />
+          <KpiCell
+            label="Overdue"
+            value={moneyShort(data?.pulse.overdue ?? 0, cur)}
+            hint={`${data?.pulse.overdueCount ?? 0} to collect`}
+            alert={!!data?.pulse.overdueCount}
+            onPress={() => { setQ(''); setType('all'); setOverdue(true); setTab('txn'); }}
+          />
+          <KpiCell label="Low stock" value={String(data?.pulse.lowStock ?? 0)} hint={data?.pulse.lowStock === 1 ? 'item' : 'items'} alert={!!data?.pulse.lowStock} last onPress={() => router.push('/stock-summary?low=1')} />
+        </KpiRow>
+      }
     />
   );
 
   const txnHeader = (
     <View>
       {balance}
-      <QuickLinks
-        style={{ marginTop: 6 }}
-        links={[
-          { icon: 'plusDoc', label: 'Add Txn', onPress: () => setAddOpen(true) },
-          { icon: 'report', label: 'Sale Report', onPress: () => router.push('/report?tab=sale'), tone: colors.success },
-          { icon: 'palette', label: 'Bill Themes', onPress: () => router.push(data?.invoices[0] ? `/invoice/preview?id=${data.invoices[0].id}` : '/settings'), tone: '#8D7FE0' },
-          { icon: 'sliders', label: 'Txn Settings', onPress: () => router.push('/prefs?group=txn'), tone: colors.warn },
-          { icon: 'apps', label: 'Show All', onPress: () => setAddOpen(true) },
-        ]}
+      <ActionPanel
+        primary={{ label: 'New Sale', onPress: () => router.push('/invoice/new?type=sale') }}
+        links={pinned.flatMap((k) => SHORTCUTS.filter((x) => x.key === k)).map((x) => ({ icon: x.icon, label: x.label, tone: x.tone, onPress: () => openShortcut(x) }))}
+        onEdit={() => setEditOpen(true)}
       />
       <SearchRow value={q} onChange={setQ} placeholder="Search bills, parties or numbers" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <FilterChip label="All" on={type === 'all'} onPress={() => setType('all')} />
+        <FilterChip label="All" on={type === 'all' && !overdue} onPress={() => pick('all')} />
+        <FilterChip label="Overdue" on={overdue} onPress={() => { setType('all'); setOverdue(true); }} />
         {DOC_TYPES.map((t) => (
-          <FilterChip key={t} label={SHORT[t] ?? DOCS[t].label} on={type === t} onPress={() => setType(t)} />
+          <FilterChip key={t} label={SHORT[t] ?? DOCS[t].label} on={type === t} onPress={() => pick(t)} />
         ))}
       </ScrollView>
-      <SectionTitle title={type === 'all' ? 'Recent transactions' : SHORT[type] ?? DOCS[type].label} action={data ? `${data.invoices.length} total` : undefined} />
+      <SectionTitle title={overdue ? 'Overdue bills' : type === 'all' ? 'Recent transactions' : SHORT[type] ?? DOCS[type].label} action={data ? `${data.invoices.length} total` : undefined} />
     </View>
   );
 
   const partyHeader = (
     <View>
       {balance}
-      <QuickLinks
-        style={{ marginTop: 6 }}
+      <ActionPanel
+        primary={{ label: 'New Party', onPress: () => router.push('/party/new') }}
         links={[
-          { icon: 'userAdd', label: 'Add Party', onPress: () => router.push('/party/new') },
-          { icon: 'statement', label: 'Party Statement', onPress: () => router.push('/report?tab=party'), tone: colors.success },
+          { icon: 'statement', label: 'Statement', onPress: () => router.push('/report?tab=party'), tone: colors.success },
+          { icon: 'report', label: 'All Reports', onPress: () => router.push('/reports') },
+          { icon: 'cash', label: 'Cash In-Hand', onPress: () => router.push('/cash'), tone: colors.success },
           { icon: 'sliders', label: 'Party Settings', onPress: () => router.push('/prefs?group=party'), tone: colors.warn },
-          { icon: 'apps', label: 'All Reports', onPress: () => router.push('/reports') },
         ]}
       />
       <SearchRow value={pq} onChange={setPq} placeholder="Search by name or phone" />
@@ -178,7 +203,7 @@ export default function Home() {
           data={data?.invoices ?? []}
           keyExtractor={(i) => String(i.id)}
           ListHeaderComponent={txnHeader}
-          contentContainerStyle={{ paddingBottom: 100 }}
+          contentContainerStyle={{ paddingBottom: 24 }}
           renderItem={({ item }) => (
             <TxnCard
               inv={item}
@@ -189,7 +214,7 @@ export default function Home() {
             />
           )}
           ListEmptyComponent={data ? (
-            <Empty icon="receipt-outline" title={q || type !== 'all' ? 'Nothing matches' : 'No transactions yet'} body={q || type !== 'all' ? 'Try a different search or filter.' : 'Tap “New Sale” to create your first bill.'} />
+            <Empty icon="receipt-outline" title={overdue && !q ? 'Nothing overdue' : q || type !== 'all' ? 'Nothing matches' : 'No transactions yet'} body={overdue && !q ? 'Every bill past its due date has been paid.' : q || type !== 'all' ? 'Try a different search or filter.' : 'Tap “New Sale” to create your first bill.'} />
           ) : undefined}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -203,7 +228,7 @@ export default function Home() {
           data={parties}
           keyExtractor={(p) => String(p.id)}
           ListHeaderComponent={partyHeader}
-          contentContainerStyle={{ paddingBottom: 100 }}
+          contentContainerStyle={{ paddingBottom: 24 }}
           renderItem={({ item, index }) => <PartyRow p={item} currency={cur} first={index === 0} last={index === parties.length - 1} />}
           ListEmptyComponent={data ? <Empty icon="people-outline" title={pq ? 'No party found' : 'No parties yet'} body="Add customers and suppliers to track what they owe." /> : undefined}
           keyboardShouldPersistTaps="handled"
@@ -213,13 +238,7 @@ export default function Home() {
         />
       )}
 
-      {tab === 'txn' ? (
-        <FabPill label="New Sale" onPress={() => router.push('/invoice/new?type=sale')} />
-      ) : (
-        <FabPill label="New Party" onPress={() => router.push('/party/new')} />
-      )}
-
-      <AddTxnSheet visible={addOpen} onClose={() => setAddOpen(false)} />
+      <ShortcutSheet visible={editOpen} selected={pinned} onChange={savePins} onClose={() => setEditOpen(false)} />
     </View>
   );
 }
@@ -263,7 +282,7 @@ function SearchRow({ value, onChange, placeholder }: { value: string; onChange: 
   );
 }
 
-const AVATAR_TONES = ['#5980A6', '#2F8F6B', '#B7832F', '#8D7FE0', '#C2483D', '#3E8FB0'];
+const AVATAR_TONES = [colors.accent, colors.success, colors.warn, colors.violet, colors.danger, '#2B62B8'];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -279,12 +298,12 @@ function PartyRow({ p, currency, first, last }: { p: PartyWithBalance; currency:
       onPress={() => { tap(); router.push(`/party/${p.id}`); }}
       style={({ pressed }) => [
         styles.partyRow,
-        first && { borderTopLeftRadius: 18, borderTopRightRadius: 18, marginTop: 10, borderTopWidth: 1 },
-        last && { borderBottomLeftRadius: 18, borderBottomRightRadius: 18, borderBottomWidth: 1 },
+        first && { borderTopLeftRadius: 10, borderTopRightRadius: 10, marginTop: 10, borderTopWidth: 1 },
+        last && { borderBottomLeftRadius: 10, borderBottomRightRadius: 10, borderBottomWidth: 1 },
         pressed && { backgroundColor: colors.canvas },
       ]}
     >
-      <View style={[styles.avatar, { backgroundColor: tone + '1F' }]}>
+      <View style={[styles.avatar, { backgroundColor: tone + '1A' }]}>
         <Text style={[styles.avatarText, { color: tone }]}>{initials(p.name)}</Text>
       </View>
       <View style={{ flex: 1 }}>
@@ -311,21 +330,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    height: 48,
+    height: 42,
     marginHorizontal: 16,
     marginTop: 4,
     paddingHorizontal: 14,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.line,
   },
-  searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 14.5, color: colors.text, paddingVertical: 0 },
+  searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.text, paddingVertical: 0 },
   chips: { paddingHorizontal: 16, paddingTop: 10, gap: 8 },
-  chip: { height: 34, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.textMuted },
-  chipTextOn: { color: '#fff', fontFamily: fonts.semibold },
+  chip: { height: 32, paddingHorizontal: 11, borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.tintSoft, borderColor: colors.accent },
+  chipText: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.textMuted },
+  chipTextOn: { color: colors.accentText },
   partyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -338,11 +357,11 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderColor: colors.line,
   },
-  avatar: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: fonts.bold, fontSize: 14 },
-  partyName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  avatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: fonts.semibold, fontSize: 12.5 },
+  partyName: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   partyDate: { fontFamily: fonts.body, fontSize: 12, color: colors.textFaint, marginTop: 2 },
-  partyAmt: { fontFamily: fonts.bold, fontSize: 15, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  partyAmt: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, fontVariant: ['tabular-nums'] },
   partyTag: { fontFamily: fonts.medium, fontSize: 11, color: colors.textFaint, marginTop: 2 },
-  partyHr: { position: 'absolute', left: 68, right: 14, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.lineStrong },
+  partyHr: { position: 'absolute', left: 64, right: 14, bottom: 0, height: 1, backgroundColor: colors.lineSubtle },
 });

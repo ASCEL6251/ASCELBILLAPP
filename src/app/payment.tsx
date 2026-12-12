@@ -7,7 +7,7 @@ import { Avatar, Button, Card, Chip, Field, Row, Screen, SearchBar, Sheet, T, ta
 import { addPayment, getBusiness, getParty, listParties } from '@/db/repo';
 import type { PartyWithBalance } from '@/db/types';
 import { addDays, dateLong, money, num, todayISO } from '@/lib/format';
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 const MODES = ['Cash', 'UPI', 'Card', 'Bank', 'Cheque'];
 
@@ -72,7 +72,7 @@ export default function PaymentScreen() {
           <Row gap={4} style={{ marginTop: 8 }}>
             <T v="display" style={{ color: colors.textMuted }}>{cur}</T>
             <Field label="" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0" autoFocus
-              containerStyle={{ marginBottom: 0, minWidth: 160 }} style={{ fontSize: 34, fontFamily: 'InterTight_700Bold' }} />
+              containerStyle={{ marginBottom: 0, minWidth: 160 }} style={{ fontSize: 30, fontFamily: fonts.semibold }} />
           </Row>
           {party && direction === 'in' && party.balance > 0 ? (
             <Pressable onPress={() => { tap(); setAmount(String(party.balance)); }} style={{ marginTop: 10 }}>
@@ -104,7 +104,7 @@ export default function PaymentScreen() {
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={<T v="small" style={{ padding: 16 }}>No parties yet — add one from the Parties tab.</T>}
           renderItem={({ item: p }) => (
-            <Pressable onPress={() => { tap(); setParty(p); setPicker(false); }} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 12 }, pressed && { backgroundColor: colors.paperSunk }]}>
+            <Pressable onPress={() => { tap(); setParty(p); setPicker(false); }} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 8 }, pressed && { backgroundColor: colors.paperSunk }]}>
               <Avatar name={p.name} size={36} />
               <T v="h3" style={{ flex: 1 }}>{p.name}</T>
               <T v="small" style={{ color: p.balance > 0 ? colors.success : p.balance < 0 ? colors.danger : colors.textMuted }}>{money(Math.abs(p.balance), cur, 0)}</T>

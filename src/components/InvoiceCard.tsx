@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
   hr: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: 12 },
   k: { fontSize: 11, fontFamily: fonts.medium },
   v: { fontFamily: fonts.semibold, fontSize: 15, marginTop: 1 },
-  share: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center' },
+  share: { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center' },
 });

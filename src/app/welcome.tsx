@@ -99,7 +99,7 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   grid: { position: 'absolute', left: 0, right: 0, top: 0, height: 500, opacity: 0.25 },
   gl: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.onInkMuted },
-  markWrap: { width: 72, height: 72, borderRadius: 24, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
+  markWrap: { width: 72, height: 72, borderRadius: 10, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
   form: { backgroundColor: colors.inkRaised, borderRadius: radius.l, padding: 16 },
   lbl: { color: colors.onInkMuted, fontSize: 12 },
   input: {

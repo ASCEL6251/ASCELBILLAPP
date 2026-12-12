@@ -33,14 +33,14 @@ export const success = () => Haptics.notificationAsync(Haptics.NotificationFeedb
 type Variant = 'display' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'eyebrow' | 'mono' | 'label';
 
 const variantStyle: Record<Variant, TextStyle> = {
-  display: { fontFamily: fonts.bold, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, color: colors.ink, fontVariant: ['tabular-nums'] },
-  title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, color: colors.ink },
-  h2: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, color: colors.text },
-  h3: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.text },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.text },
-  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  display: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6, color: colors.text, fontVariant: ['tabular-nums'] },
+  title: { fontFamily: fonts.bold, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  h2: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.15, color: colors.text },
+  h3: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20, color: colors.text },
+  body: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
+  small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.textMuted },
   label: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 17, color: colors.textMuted },
-  eyebrow: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 17, color: colors.textMuted },
+  eyebrow: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.textFaint },
   mono: { fontFamily: fonts.medium, fontSize: 13, color: colors.text, fontVariant: ['tabular-nums'] },
 };
 
@@ -177,11 +177,11 @@ export function Button({
   small?: boolean;
 }) {
   const palette: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
-    ink: { bg: colors.ink, fg: colors.onInk },
+    ink: { bg: colors.accent, fg: '#fff' },
     accent: { bg: colors.accent, fg: '#fff' },
-    ghost: { bg: 'rgba(255,255,255,0.7)', fg: colors.ink, border: colors.lineStrong },
-    danger: { bg: colors.dangerSoft, fg: colors.danger },
-    soft: { bg: colors.tintSoft, fg: colors.ink },
+    ghost: { bg: colors.card, fg: colors.text, border: colors.line },
+    danger: { bg: colors.card, fg: colors.danger, border: colors.line },
+    soft: { bg: colors.tintSoft, fg: colors.accentText },
     tint: { bg: colors.tint, fg: colors.inkDeep },
     dark: { bg: colors.inkRaised, fg: colors.onInk },
   };
@@ -197,7 +197,6 @@ export function Button({
         styles.btn,
         small && { height: 40, paddingHorizontal: 14 },
         { backgroundColor: p.bg, borderColor: p.border ?? p.bg },
-        kind === 'ink' && shadow.lift,
         pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
         (disabled || loading) && { opacity: 0.5 },
         style,
@@ -208,7 +207,7 @@ export function Button({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={p.fg} /> : null}
-          <Text style={{ color: p.fg, fontFamily: fonts.semibold, fontSize: small ? 14 : 15.5 }}>{title}</Text>
+          <Text style={{ color: p.fg, fontFamily: fonts.medium, fontSize: small ? 13 : 14.5 }}>{title}</Text>
         </>
       )}
     </Pressable>
@@ -251,8 +250,8 @@ export function Field({ label, prefix, hint, containerStyle, style, ...p }: Text
     const [focus, setFocus] = React.useState(false);
     return (
       <View style={[{ marginBottom: 12 }, containerStyle]}>
-        <View style={[styles.field, focus && { borderColor: colors.accent, backgroundColor: '#fff' }]}>
-          <Text style={styles.fieldLabel}>{label}</Text>
+        {label ? <Text style={styles.fieldLabel}>{label}</Text> : null}
+        <View style={[styles.field, focus && { borderColor: colors.accent }]}>
           <Row gap={4}>
             {prefix ? <Text style={[styles.fieldInput, { color: colors.textMuted, flex: 0 }]}>{prefix}</Text> : null}
             <TextInput
@@ -303,10 +302,10 @@ export function Chip({ label, active, onPress, icon }: { label: string; active?:
         tap();
         onPress();
       }}
-      style={[styles.chip, active && { backgroundColor: colors.ink, borderColor: colors.ink }]}
+      style={[styles.chip, active && { backgroundColor: colors.tintSoft, borderColor: colors.accent }]}
     >
-      {icon ? <Ionicons name={icon} size={14} color={active ? colors.onInk : colors.ink} /> : null}
-      <Text style={{ fontFamily: fonts.medium, fontSize: 13, color: active ? colors.onInk : colors.ink }}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={14} color={active ? colors.accentText : colors.textMuted} /> : null}
+      <Text style={{ fontFamily: fonts.medium, fontSize: 12.5, color: active ? colors.accentText : colors.textMuted }}>{label}</Text>
     </Pressable>
   );
 }
@@ -325,7 +324,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
             }}
             style={[styles.segItem, active && styles.segActive]}
           >
-            <Text style={{ fontFamily: active ? fonts.semibold : fonts.medium, fontSize: 13.5, color: active ? colors.ink : colors.textMuted }}>
+            <Text style={{ fontFamily: active ? fonts.medium : fonts.body, fontSize: 13, color: active ? colors.text : colors.textMuted }}>
               {o.label}
             </Text>
           </Pressable>
@@ -345,8 +344,8 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neut
   } as const;
   const [bg, fg] = map[tone];
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3, alignSelf: 'flex-start' }}>
-      <Text style={{ fontFamily: fonts.semibold, fontSize: 11.5, color: fg }}>{label}</Text>
+    <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' }}>
+      <Text style={{ fontFamily: fonts.medium, fontSize: 11.5, color: fg }}>{label}</Text>
     </View>
   );
 }
@@ -363,7 +362,7 @@ export function Avatar({ name, size = 40, dark }: { name: string; size?: number;
       style={{
         width: size,
         height: size,
-        borderRadius: size / 2.6,
+        borderRadius: size / 2,
         backgroundColor: dark ? colors.inkRaised : colors.tintSoft,
         alignItems: 'center',
         justifyContent: 'center',
@@ -377,8 +376,8 @@ export function Avatar({ name, size = 40, dark }: { name: string; size?: number;
 export function Empty({ icon, title, body, action }: { icon: IconName; title: string; body: string; action?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 }}>
-      <View style={{ width: 76, height: 76, borderRadius: 26, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-        <Ionicons name={icon} size={32} color={colors.accent} />
+      <View style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.lineSubtle, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+        <Ionicons name={icon} size={22} color={colors.textFaint} />
       </View>
       <T v="h2" style={{ textAlign: 'center' }}>{title}</T>
       <T v="small" style={{ textAlign: 'center', marginTop: 6, maxWidth: 280 }}>{body}</T>
@@ -398,7 +397,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.grabber} />
           <Row style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-            <T v="title" style={{ fontSize: 22 }}>{title}</T>
+            <T v="title" style={{ fontSize: 17, lineHeight: 24 }}>{title}</T>
             <IconBtn name="close" onPress={onClose} bg={colors.paperSunk} size={18} />
           </Row>
           {children}
@@ -464,23 +463,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paperRaised,
     borderRadius: radius.l,
     padding: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
-    ...shadow.card,
   },
   cardDark: { backgroundColor: colors.ink, borderColor: colors.ink },
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    backgroundColor: 'rgba(242,242,243,0.96)',
+    backgroundColor: colors.card,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.lineStrong,
     flexDirection: 'row',
     gap: 10,
   },
   btn: {
-    height: 52,
-    borderRadius: radius.pill,
+    height: 46,
+    borderRadius: radius.m,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -488,43 +486,44 @@ const styles = StyleSheet.create({
     gap: 8,
     borderWidth: 1,
   },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 38, height: 38, borderRadius: radius.m, alignItems: 'center', justifyContent: 'center' },
   field: {
     backgroundColor: colors.paperRaised,
     borderRadius: radius.m,
     borderWidth: 1,
     borderColor: colors.line,
-    paddingHorizontal: 14,
-    paddingTop: 8,
-    paddingBottom: 9,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingVertical: 6,
   },
-  fieldLabel: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.textMuted, marginBottom: 2 },
-  fieldInput: { flex: 1, fontFamily: fonts.medium, fontSize: 16, color: colors.text, paddingVertical: 2 },
+  fieldLabel: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.textMuted, marginBottom: 6 },
+  fieldInput: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text, paddingVertical: 2 },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: colors.paperRaised,
-    borderRadius: radius.pill,
-    paddingHorizontal: 16,
-    height: 46,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.lineStrong,
+    borderRadius: radius.m,
+    paddingHorizontal: 12,
+    height: 42,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    height: 34,
-    borderRadius: radius.pill,
+    paddingHorizontal: 11,
+    height: 32,
+    borderRadius: radius.m,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
+    borderColor: colors.line,
     backgroundColor: colors.paperRaised,
   },
-  seg: { flexDirection: 'row', backgroundColor: colors.paperSunk, borderRadius: radius.pill, padding: 4 },
-  segItem: { flex: 1, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segActive: { backgroundColor: '#fff', ...shadow.card },
+  seg: { flexDirection: 'row', backgroundColor: colors.sunken, borderRadius: 9, padding: 3 },
+  segItem: { flex: 1, height: 34, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  segActive: { backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, ...shadow.card },
   backdrop: { flex: 1, backgroundColor: 'rgba(20,33,48,0.45)' },
   sheet: {
     backgroundColor: colors.paper,
@@ -536,5 +535,5 @@ const styles = StyleSheet.create({
   },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.lineStrong, marginBottom: 12 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.m },
-  listIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center' },
+  listIcon: { width: 38, height: 38, borderRadius: 8, backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.lineSubtle, alignItems: 'center', justifyContent: 'center' },
 });

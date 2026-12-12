@@ -2,20 +2,15 @@ import type { Business, FullInvoice } from '@/db/types';
 import { escapeHtml as e } from '@/lib/format';
 import {
   bankHtml, bizLines, buildCtx, itemsTable, logoHtml, m, metaRows, notesText, page, partyLabel,
-  partyLines, qrBlock, RenderCtx, rgba, shade, signatureHtml, taxTable, termsText, tint, totalRows,
+  partyLines, qrBlock, RenderCtx, rgba, shade, signatureHtml, taxTable, termsText, tint, totalRows, withFont,
   isLight, n2, qtyFmt,
 } from './shared';
+import { deepen, isHex, partner } from './color';
+import { MORE_BILLS } from './bills';
+import { rollHeight, THERMAL_BILLS } from './thermal';
+import { SIZES, type TemplateDef } from './types';
 import { docMeta } from '@/lib/docs';
-
-export interface TemplateDef {
-  id: string;
-  name: string;
-  blurb: string;
-  premium?: boolean;
-  format: 'A4' | 'Thermal';
-  palettes: string[];
-  render: (ctx: RenderCtx) => string;
-}
+export * from './types';
 
 const BRAND = ['#1D2D3D', '#5980A6', '#2F6F5E', '#6B3F69', '#B5543B', '#A8823A', '#2B2B2E'];
 const DUO = ['#1D2D3D|#94BCE3', '#3B1F4A|#D9A441', '#0F3D3E|#E07A5F', '#7A1E2C|#F2C14E', '#1F2937|#60A5FA'];
@@ -23,7 +18,7 @@ const DUO = ['#1D2D3D|#94BCE3', '#3B1F4A|#D9A441', '#0F3D3E|#E07A5F', '#7A1E2C|#
 const footNote = (ctx: RenderCtx) =>
   `<div class="gen">Generated with Ascel Bill · ${e(ctx.inv.number)}</div>`;
 
-const signBlock = (ctx: RenderCtx, color = '#1d1f20') => `
+const signBlock = (ctx: RenderCtx, color = '#1d1f20') => !ctx.opt.signature ? '' : `
   <div class="sign">
     <div class="sign-for">For ${e(ctx.biz.name)}</div>
     ${signatureHtml(ctx, color)}
@@ -43,7 +38,7 @@ const meridian: TemplateDef = {
   id: 'meridian',
   name: 'Meridian',
   blurb: 'Modern & airy. Our signature look.',
-  format: 'A4',
+  size: 'A4', group: 'Modern',
   palettes: BRAND,
   render: (ctx) => {
     const c = ctx.color;
@@ -119,7 +114,7 @@ const noir: TemplateDef = {
   name: 'Noir Luxe',
   blurb: 'Deep band header with gilded hairlines.',
   premium: true,
-  format: 'A4',
+  size: 'A4', group: 'Elegant', dark: true,
   palettes: ['#141414', '#142130', '#1F2A24', '#2A1622', '#1B1B2F', '#3A2A1A'],
   render: (ctx) => {
     const c = ctx.color;
@@ -159,7 +154,7 @@ const noir: TemplateDef = {
     return page(
       css,
       `<div class="head"><div class="row">
-          <div style="display:flex;gap:16px;align-items:center">${logoHtml(ctx, 56, { round: true, bg: gold, fg: c })}<div><div class="bname">${e(ctx.biz.name)}</div><div class="bsub">${bizLines(ctx, ' &nbsp;·&nbsp; ')}</div></div></div>
+          <div style="display:flex;gap:16px;align-items:center">${logoHtml(ctx, 56, { round: true, bg: gold, fg: c, chip: true })}<div><div class="bname">${e(ctx.biz.name)}</div><div class="bsub">${bizLines(ctx, ' &nbsp;·&nbsp; ')}</div></div></div>
           <div class="doc"><h1>${ctx.title}</h1><div class="no">№ ${e(ctx.inv.number)}</div></div>
         </div></div>
         ${ctx.showPaid ? '<div class="paid">PAID</div>' : ''}
@@ -191,7 +186,7 @@ const atelier: TemplateDef = {
   name: 'Atelier',
   blurb: 'Boutique monogram, centred and graceful.',
   premium: true,
-  format: 'A4',
+  size: 'A4', group: 'Elegant',
   palettes: ['#2B2B2E', '#6B3F69', '#2F6F5E', '#8A5A44', '#1D2D3D', '#A8823A'],
   render: (ctx) => {
     const c = ctx.color;
@@ -260,7 +255,7 @@ const ledger: TemplateDef = {
   id: 'ledger',
   name: 'Ledger GST',
   blurb: 'Bordered statutory format. Every field, in its box.',
-  format: 'A4',
+  size: 'A4', group: 'Classic',
   palettes: ['#1D1F20', '#1D2D3D', '#5980A6', '#2F6F5E', '#7A1E2C', '#4B5563'],
   render: (ctx) => {
     const c = ctx.color;
@@ -307,7 +302,7 @@ const ledger: TemplateDef = {
           <div><div class="lbl">${partyLabel(ctx)}</div><div class="pname">${e(ctx.inv.party_name || 'Cash Sale')}</div><p>${partyLines(ctx)}</p></div>
           <div><div class="lbl">Invoice Details</div><table class="meta">${meta}</table></div>
         </div>
-        ${itemsTable(ctx, { showHsn: true })}
+        ${itemsTable(ctx)}
         <div class="lower">
           <div style="flex:1.25">
             <div class="sec"><div class="lbl">Invoice Amount in Words</div><p>${ctx.words}</p></div>
@@ -329,7 +324,7 @@ const split: TemplateDef = {
   name: 'Slate Split',
   blurb: 'Bold colour column for your brand story.',
   premium: true,
-  format: 'A4',
+  size: 'A4', group: 'Bold',
   palettes: BRAND,
   render: (ctx) => {
     const c = ctx.color;
@@ -370,7 +365,7 @@ const split: TemplateDef = {
       css,
       `<div class="layout">
         <div class="side">
-          ${logoHtml(ctx, 60, { bg: '#ffffff', fg: c })}
+          ${logoHtml(ctx, 60, { bg: '#ffffff', fg: c, chip: true })}
           <div class="bname">${e(ctx.biz.name)}</div>
           <div class="bsub">${bizLines(ctx)}</div>
           ${bankHtml(ctx) ? `<div class="sec"><div class="lbl">Payment Info</div><p style="font-size:10px;line-height:1.6">${bankHtml(ctx)}</p></div>` : ''}
@@ -400,7 +395,7 @@ const wave: TemplateDef = {
   name: 'Tidal',
   blurb: 'Two-tone flowing header and footer.',
   premium: true,
-  format: 'A4',
+  size: 'A4', group: 'Bold', duo: true,
   palettes: DUO,
   render: (ctx) => {
     const [c, c2] = ctx.color.includes('|') ? ctx.color.split('|') : [ctx.color, tint(ctx.color, 0.55)];
@@ -440,7 +435,7 @@ const wave: TemplateDef = {
       css,
       `<div class="hdr">
         <svg viewBox="0 0 800 178" preserveAspectRatio="none"><path d="M0,0 H800 V128 C620,178 430,100 250,145 C150,170 60,155 0,138 Z" fill="${c2}"/><path d="M0,0 H800 V112 C600,160 420,84 240,128 C140,152 60,140 0,124 Z" fill="${c}"/></svg>
-        <div class="in"><div style="display:flex;gap:14px;align-items:center">${logoHtml(ctx, 52, { bg: '#fff', fg: c })}<div><div class="bname">${e(ctx.biz.name)}</div><div class="bsub">${bizLines(ctx, ' · ')}</div></div></div>
+        <div class="in"><div style="display:flex;gap:14px;align-items:center">${logoHtml(ctx, 52, { bg: '#fff', fg: c, chip: true })}<div><div class="bname">${e(ctx.biz.name)}</div><div class="bsub">${bizLines(ctx, ' · ')}</div></div></div>
         <div class="doc"><h1>${ctx.title}</h1><div class="no"># ${e(ctx.inv.number)}</div></div></div>
       </div>
       ${ctx.showPaid ? '<div class="paid">PAID</div>' : ''}
@@ -471,7 +466,7 @@ const swiss: TemplateDef = {
   id: 'swiss',
   name: 'Swiss Mono',
   blurb: 'Minimal grid, oversized total, mono numerals.',
-  format: 'A4',
+  size: 'A4', group: 'Minimal',
   palettes: ['#1D1F20', '#E2412E', '#1D4ED8', '#0F766E', '#5980A6', '#7C3AED'],
   render: (ctx) => {
     const c = ctx.color;
@@ -540,7 +535,7 @@ const thermal: TemplateDef = {
   id: 'thermal',
   name: 'Thermal 80mm',
   blurb: 'Receipt roll for counter printers.',
-  format: 'Thermal',
+  size: 'T80', group: 'Thermal',
   palettes: ['#000000'],
   render: (ctx) => {
     const mono = `Menlo, 'SF Mono', Courier, monospace`;
@@ -568,7 +563,7 @@ const thermal: TemplateDef = {
     return page(
       css,
       `<div class="wrap">
-        <div class="c">${logoHtml(ctx, 46, { round: true, bg: '#000' })}<div class="bname">${e(ctx.biz.name)}</div><div>${bizLines(ctx)}</div></div>
+        <div class="c"><div style="display:flex;justify-content:center">${logoHtml(ctx, 46, { round: true, bg: '#000' })}</div><div class="bname">${e(ctx.biz.name)}</div><div>${bizLines(ctx)}</div></div>
         <div class="dash"></div>
         <div class="c t">${ctx.title}</div>
         <div class="row"><span>No: ${e(ctx.inv.number)}</span><span>${e(ctx.inv.date)}</span></div>
@@ -588,27 +583,33 @@ const thermal: TemplateDef = {
   },
 };
 
-export const TEMPLATES: TemplateDef[] = [meridian, noir, atelier, ledger, split, wave, swiss, thermal];
+export const TEMPLATES: TemplateDef[] = [meridian, noir, atelier, ledger, split, wave, swiss, ...MORE_BILLS, thermal, ...THERMAL_BILLS];
 
 export function getTemplate(id: string) {
   return TEMPLATES.find((t) => t.id === id) ?? meridian;
 }
 
-/** Choose a valid colour for the template (keeps the user's choice when it belongs to that palette family). */
+/** Fits any colour (palette, logo or the user's own) to a design, so text on it always stays readable. */
 export function resolveColor(t: TemplateDef, color: string) {
-  return color && t.palettes.includes(color) ? color : t.palettes[0];
+  if (SIZES[t.size].roll) return '#000000';
+  if (t.palettes.includes(color)) return color;
+  const [a, b] = (color || '').split('|');
+  if (!isHex(a)) return t.palettes[0];
+  const main = deepen(a, t.dark ? 11 : undefined);
+  if (!t.duo) return main;
+  return `${main}|${b && isHex(b) ? b : partner(main)}`;
 }
 
 export function renderInvoiceHtml(biz: Business, inv: FullInvoice, templateId?: string, color?: string) {
   const t = getTemplate(templateId || inv.template || biz.template);
-  const col = resolveColor(t, color || inv.color || biz.color);
-  return t.render(buildCtx(biz, inv, col));
+  const ctx = buildCtx(biz, inv, resolveColor(t, color || inv.color || biz.color));
+  return withFont(t.render(ctx), ctx.opt);
 }
 
-/** Points for expo-print. Thermal is 80mm wide (≈227pt), height grows with lines. */
-export function pageSize(templateId: string, lineCount: number) {
-  if (getTemplate(templateId).format === 'Thermal') {
-    return { width: 227, height: Math.max(420, 380 + lineCount * 34) };
-  }
-  return { width: 595, height: 842 };
+/** Page size in points for expo-print. A roll has a fixed width and grows with the bill. */
+export function pageSize(templateId: string, biz: Business, inv: FullInvoice) {
+  const tpl = getTemplate(templateId);
+  const size = SIZES[tpl.size];
+  if (!size.roll) return { width: size.pt[0], height: size.pt[1] };
+  return { width: size.pt[0], height: rollHeight(buildCtx(biz, inv, '#000000'), size.pt[0], tpl.columns) };
 }

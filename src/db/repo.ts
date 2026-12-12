@@ -150,10 +150,14 @@ export async function itemMovements(db: SQLiteDatabase, itemId: number) {
 
 /* ---------------- invoices ---------------- */
 
+const OVERDUE_SQL = `type = 'sale' AND due_date <> '' AND due_date < ? AND total - received > 0.004`;
+
 export interface InvoiceFilter {
   q?: string;
   type?: DocType | 'all';
   partyId?: number;
+  /** Only sale bills past their due date with money still to collect. */
+  overdue?: boolean;
   limit?: number;
 }
 
@@ -171,6 +175,10 @@ export function listInvoices(db: SQLiteDatabase, f: InvoiceFilter = {}) {
   if (f.partyId) {
     where.push('party_id = ?');
     args.push(f.partyId);
+  }
+  if (f.overdue) {
+    where.push(OVERDUE_SQL);
+    args.push(todayISO());
   }
   const sql = `SELECT * FROM invoices ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
                ORDER BY date DESC, id DESC ${f.limit ? `LIMIT ${f.limit}` : ''}`;
@@ -309,6 +317,19 @@ export async function deleteExpense(db: SQLiteDatabase, id: number) {
 }
 
 /* ---------------- dashboard ---------------- */
+
+/** The three numbers a shopkeeper checks first: sold today, overdue bills, low stock. */
+export async function homePulse(db: SQLiteDatabase) {
+  const today = todayISO();
+  const sold = await db.getFirstAsync<{ v: number; n: number }>(
+    `SELECT COALESCE(SUM(total),0) AS v, COUNT(*) AS n FROM invoices WHERE type='sale' AND date = ?`, today,
+  );
+  const late = await db.getFirstAsync<{ v: number; n: number }>(
+    `SELECT COALESCE(SUM(total - received),0) AS v, COUNT(*) AS n FROM invoices WHERE ${OVERDUE_SQL}`, today,
+  );
+  const low = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM items WHERE is_service = 0 AND stock <= min_stock');
+  return { soldToday: sold?.v ?? 0, billsToday: sold?.n ?? 0, overdue: late?.v ?? 0, overdueCount: late?.n ?? 0, lowStock: low?.n ?? 0 };
+}
 
 export async function dashboardStats(db: SQLiteDatabase) {
   const month = todayISO().slice(0, 7);

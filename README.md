@@ -40,7 +40,7 @@ Most small sellers in India still bill on paper or in WhatsApp chats. The apps t
 
 - **Fast, simple billing.** A shopkeeper should be able to make a correct GST invoice without training.
 - **Offline first.** Every record lives on the phone, so billing works in a basement shop with no signal.
-- **Professional output.** Eight invoice designs, plus your logo, signature, bank details and a UPI QR code on every bill.
+- **Professional output.** 43 bill designs and 22 visiting cards that take their colours from your logo, plus your logo, signature, bank details and a UPI QR code on every bill.
 - **A fair price.** The core app is free forever with no ads on invoices. A low-cost Pro plan adds premium designs and cloud backup.
 
 ## Screens
@@ -57,9 +57,10 @@ Most small sellers in India still bill on paper or in WhatsApp chats. The apps t
 
 | Area | What a user can do |
 |---|---|
-| **Home** | See this month's sales against last month, a six-month chart, what to collect and pay, low stock, and recent bills. Quick actions are one tap away. |
+| **Home** | See what to collect and pay, what sold today, overdue bills and low stock at a glance. New Sale, Received and Paid stay fixed, and up to 8 shortcuts can be pinned. The centre + button creates anything; hold it to start a sale bill. |
 | **Invoices** | Create sale invoices, estimates and purchases. An estimate converts into a sale in one tap. Per-line GST, discount, shipping, round-off and the amount in words in Indian numbering. |
-| **Designs** | Choose from 8 templates: Meridian, Noir Luxe, Atelier, Ledger GST, Slate Split, Tidal, Swiss Mono and Thermal 80 mm. Each has colour palettes and a live preview. You can save a design as the default. |
+| **Designs** | 43 bill designs: A4, A4 sideways, A5 (both ways) and 2, 3 and 4 inch receipt rolls. Change the colour, lettering, title, logo size and which sections are printed, on a live page. Uploading a logo sets the colours. |
+| **Visiting card** | 22 two-sided cards with a contact or UPI QR code. Share as a picture, a print-shop PDF, or 10 cards on an A4 sheet. |
 | **Share and print** | Share the PDF to any app, send a WhatsApp payment reminder, or print. |
 | **Parties** | Customers and suppliers with running balances ("You'll get" and "You'll give"), and a ledger statement PDF. |
 | **Items** | Products and services with HSN codes, GST rate, sale and purchase price, and stock that updates on every sale or purchase. Low-stock alerts. |
@@ -80,7 +81,7 @@ Most small sellers in India still bill on paper or in WhatsApp chats. The apps t
 | PDF | **expo-print** + HTML templates, **expo-sharing** | The same HTML gives the live preview (WebView) and the PDF. |
 | Graphics | **react-native-svg** | Charts, brand mark and signature pad. |
 | UPI QR | **qrcode-generator** | Builds `upi://pay` QR codes inside the invoice. |
-| Fonts | **Inter Tight** (one family) | Clean, readable numbers. |
+| Fonts | **Inter** (one family, same as AscelStack One) | Clean, readable numbers. |
 | Feel | expo-haptics, expo-blur, expo-linear-gradient | Small touches that make the app feel premium. |
 | Quality | ESLint (`eslint-config-expo`), `tsc --noEmit` | Run both before every push. |
 | **Planned backend** | Cloudflare Workers + R2 + D1 | Paid cloud backup at very low cost. See the [roadmap](#roadmap-and-launch-plan). |
@@ -164,7 +165,12 @@ src/
 │   ├── pdf.ts                # savePdf, share, print, WhatsApp reminder
 │   └── hooks.ts              # useData: load on focus, reload on change
 └── templates/
-    ├── index.ts              # The 8 invoice designs + renderInvoiceHtml
+    ├── index.ts              # Registry, first 8 designs, renderInvoiceHtml
+    ├── bills.ts              # A4/A5 designs, built from short "look" rows
+    ├── thermal.ts            # Receipt rolls and their paper length
+    ├── cards.ts              # Visiting cards (SVG), card PDF and A4 sheet
+    ├── options.ts            # What the shopkeeper can change on a bill
+    ├── color.ts              # Logo colours and readable contrast
     ├── shared.ts             # Shared HTML parts: QR, tax table, words, signature
     └── statement.ts          # Party ledger statement PDF
 ```
@@ -185,7 +191,7 @@ To change the schema, bump `DATABASE_VERSION` in `src/db/schema.ts` and add a ne
 
 **Balances.** A party's balance is opening balance + sales − purchases ± payments. "You'll get" is money the party owes you and "You'll give" is money you owe them.
 
-**Templates.** Each design is a function that returns a full HTML page. The same HTML is shown in the WebView preview and printed to PDF, so what you see is what you share. A template declares its palettes, its format (A4 or thermal) and whether it is premium.
+**Templates.** Each design is a function that returns a full HTML page. The same HTML is shown in the WebView preview and printed to PDF, so what you see is what you share. A template declares its palettes, its paper size and whether it is premium. To add a page design, add one row to `ROWS` in `bills.ts`; the picker draws its thumbnail from the same row.
 
 **PDF files.** Always create PDFs through `savePdf` in `src/lib/pdf.ts`. It asks expo-print for base64 and writes the file into the app's own cache, because Android (in Expo Go) refuses to share expo-print's raw output path.
 
@@ -195,16 +201,18 @@ To change the schema, bump `DATABASE_VERSION` in `src/db/schema.ts` and add a ne
 
 ## Design system
 
+The look matches the AscelStack One desktop app: flat white boxes, 1 px grey borders, small corners, joined KPI strips and one steel accent. No gradients or decorative shadows.
+
 | Token | Value | Used for |
 |---|---|---|
-| `ink` | `#1D2D3D` | Primary text, dark buttons, active tab |
-| `inkDeep` | `#142130` | Hero cards, preview background |
-| `inkRaised` | `#23374B` | Chips and buttons on dark surfaces |
-| `accent` | `#5980A6` | Links, focus, the current chart bar |
-| `tint` | `#94BCE3` | Labels on dark surfaces, soft highlights |
-| `paper` | `#F2F2F3` | App background |
+| `accent` | `#4A7099` | Primary buttons, focus, charts |
+| `tintSoft` | `#EAF1F8` | Selected chips, soft buttons |
+| `canvas` | `#F7F7F8` | App background, icon boxes |
+| `card` / `line` | `#FFFFFF` / `#E4E5E8` | Boxes and their borders |
+| `text` / `textMuted` / `textFaint` | `#15171C` / `#5B616D` / `#767D89` | Text |
+| `ink` / `tint` | `#1D2D3D` / `#94BCE3` | Brand mark and icons |
 
-- **Type.** Use Inter Tight only, through the `<T v="...">` component (`display`, `title`, `h2`, `h3`, `body`, `label`, `small`, `eyebrow`, `mono`). Money uses tabular numbers so columns line up.
+- **Type.** Use Inter only, through the `<T v="...">` component (`display`, `title`, `h2`, `h3`, `body`, `label`, `small`, `eyebrow`, `mono`). Money uses tabular numbers so columns line up.
 - **Tone.** Use plain sentence case. Avoid ALL-CAPS labels, jargon and decorative fonts. Write labels a shopkeeper understands, such as "You'll get" rather than "Receivables".
 - **Spacing.** Use a 16 px screen gutter and the card radius from `radius` in `theme.ts`.
 - **New colours or sizes** go in `src/lib/theme.ts`, never hard-coded in a screen.
@@ -275,7 +283,7 @@ timeline
 | Plan | Price | Includes |
 |---|---|---|
 | **Free** | ₹0, forever | Unlimited invoices, parties, items, reports and 4 designs. No ads on invoices. |
-| **Pro** | ₹399/year or ₹49/month | All 8 designs, cloud backup and restore, and priority support |
+| **Pro** | ₹399/year or ₹49/month | All designs, cloud backup and restore, and priority support |
 | **Pro+** *(later)* | ₹799/year | Everything in Pro, plus multi-device sync |
 
 For comparison, a leading competitor charges ₹3,799 to ₹4,799 a year for desktop or desktop-plus-mobile plans.

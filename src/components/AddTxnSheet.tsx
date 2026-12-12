@@ -29,6 +29,8 @@ const PURCHASE: Entry[] = [
 const OTHER: Entry[] = [
   { icon: 'wallet', label: 'Expenses', go: () => router.push('/expenses?add=1'), tone: colors.danger },
   { icon: 'cash', label: 'Cash In-Hand', go: () => router.push('/cash'), tone: colors.success },
+  { icon: 'userAdd', label: 'New Party', go: () => router.push('/party/new') },
+  { icon: 'items', label: 'New Item', go: () => router.push('/item/new') },
 ];
 
 export function AddTxnSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -39,6 +41,8 @@ export function AddTxnSheet({ visible, onClose }: { visible: boolean; onClose: (
         {list.map((e) => (
           <Pressable
             key={e.label}
+            accessibilityRole="button"
+            accessibilityLabel={e.label}
             style={({ pressed }) => [styles.cell, pressed && { opacity: 0.6 }]}
             onPress={() => {
               tap();
@@ -46,7 +50,7 @@ export function AddTxnSheet({ visible, onClose }: { visible: boolean; onClose: (
               setTimeout(e.go, 220);
             }}
           >
-            <IconTile name={e.icon} tone={e.tone} size={46} />
+            <IconTile name={e.icon} tone={e.tone} size={42} />
             <Text style={styles.label} numberOfLines={2}>{e.label}</Text>
           </Pressable>
         ))}
@@ -54,16 +58,16 @@ export function AddTxnSheet({ visible, onClose }: { visible: boolean; onClose: (
     </View>
   );
   return (
-    <Sheet visible={visible} onClose={onClose} title="Add Transaction">
-      {grid('Sale Transactions', SALE)}
-      {grid('Purchase Transactions', PURCHASE)}
-      {grid('Other Transactions', OTHER)}
+    <Sheet visible={visible} onClose={onClose} title="Create new">
+      {grid('Sell', SALE)}
+      {grid('Buy', PURCHASE)}
+      {grid('Everything else', OTHER)}
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.canvas, borderRadius: 18, paddingVertical: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line, paddingVertical: 8 },
   cell: { width: '25%', alignItems: 'center', paddingVertical: 8, gap: 6 },
-  label: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.text, textAlign: 'center', paddingHorizontal: 2 },
+  label: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 2 },
 });
