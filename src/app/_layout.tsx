@@ -3,13 +3,21 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { getPrefs } from '@/db/repo';
 import { migrate } from '@/db/schema';
+import { applyTheme, THEME_PREF, useTheme } from '@/lib/appTheme';
 import { colors, fonts } from '@/lib/theme';
+
+/** Bring the database up to date, then set the saved app colour before the first screen draws. */
+async function prepare(db: SQLiteDatabase) {
+  await migrate(db);
+  applyTheme((await getPrefs(db))[THEME_PREF]);
+}
 
 function Splash() {
   return (
@@ -20,6 +28,7 @@ function Splash() {
 }
 
 export default function RootLayout() {
+  useTheme();
   const [loaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -30,7 +39,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <Suspense fallback={<Splash />}>
-        <SQLiteProvider databaseName="ascelbill.db" onInit={migrate} useSuspense>
+        <SQLiteProvider databaseName="ascelbill.db" onInit={prepare} useSuspense>
           <StatusBar style="dark" />
           <Stack
             screenOptions={{
@@ -66,6 +75,7 @@ export default function RootLayout() {
             <Stack.Screen name="import-items" options={{ title: 'Import Items' }} />
             <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
             <Stack.Screen name="app-settings" options={{ title: 'Settings' }} />
+            <Stack.Screen name="app-colour" options={{ title: 'App Colour' }} />
             <Stack.Screen name="settings" options={{ title: 'Invoice Settings' }} />
           </Stack>
         </SQLiteProvider>

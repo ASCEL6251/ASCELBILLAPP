@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ProBadge } from '@/components/kit';
 import { tap } from '@/components/ui';
 import { getPrefs, setPref } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
@@ -67,6 +68,7 @@ const SECTIONS: { title: string; rows: R[] }[] = [
 ];
 
 export default function Reports() {
+  useTheme();
   const { data, db, reload } = useData(getPrefs);
   const fav = (l: string) => data?.[`fav.${l}`] === '1';
   const toggle = async (l: string) => { tap(); await setPref(db, `fav.${l}`, fav(l) ? '0' : '1'); reload(); };
@@ -94,9 +96,9 @@ export default function Reports() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.card, borderRadius: 6, marginHorizontal: 8, marginTop: 8, paddingVertical: 6 },
   title: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text, paddingHorizontal: 14, paddingVertical: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
   label: { fontFamily: fonts.body, fontSize: 13.5, color: colors.text },
-});
+}));

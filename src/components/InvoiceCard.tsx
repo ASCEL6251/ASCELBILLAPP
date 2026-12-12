@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Invoice } from '@/db/types';
+import { themedStyles } from '@/lib/appTheme';
 import { dateLabel, money } from '@/lib/format';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import { Badge, Row, T, tap } from './ui';
@@ -61,7 +62,7 @@ export function InvoiceCard({ inv, currency = '₹', onShare }: { inv: Invoice; 
             }}
             style={styles.share}
           >
-            <Ionicons name="share-outline" size={17} color={colors.ink} />
+            <Ionicons name="share-outline" size={17} color={colors.icon} />
           </Pressable>
         ) : null}
       </Row>
@@ -69,7 +70,7 @@ export function InvoiceCard({ inv, currency = '₹', onShare }: { inv: Invoice; 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     backgroundColor: colors.paperRaised,
     borderRadius: radius.l,
@@ -83,4 +84,4 @@ const styles = StyleSheet.create({
   k: { fontSize: 11, fontFamily: fonts.medium },
   v: { fontFamily: fonts.semibold, fontSize: 15, marginTop: 1 },
   share: { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.tintSoft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

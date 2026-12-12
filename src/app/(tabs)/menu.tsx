@@ -3,11 +3,12 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { AppHeader, MenuGroup, MenuRow, ProBadge, SubRow } from '@/components/kit';
 import { Mark, tap } from '@/components/ui';
 import { countRows, exportBackup, pickBackup, restoreBackup } from '@/db/backup';
 import { getBusiness, resetAll } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
@@ -15,6 +16,7 @@ const go = (href: string) => () => router.push(href as any);
 const feature = (key: string) => go(`/feature?key=${key}`);
 
 export default function Menu() {
+  useTheme();
   const db = useSQLiteContext();
   const { width } = useWindowDimensions();
   const { data: biz } = useData(getBusiness);
@@ -121,7 +123,7 @@ export default function Menu() {
             <SubRow label="Purchase Order" onPress={go('/invoice/new?type=purchase_order')} />
           </MenuRow>
           <MenuRow icon="wallet" tone={colors.danger} label="Expenses" onPress={go('/expenses')} />
-          <MenuRow icon="store" tone="#8D7FE0" label="My Online Store" onPress={feature('store')} />
+          <MenuRow icon="store" label="My Online Store" onPress={feature('store')} />
           <MenuRow icon="report" label="Reports" onPress={go('/reports')} last />
         </MenuGroup>
 
@@ -129,7 +131,7 @@ export default function Menu() {
           <MenuRow icon="bank" label="Bank Accounts" onPress={feature('bank')} />
           <MenuRow icon="cash" tone={colors.success} label="Cash In-Hand" onPress={go('/cash')} />
           <MenuRow icon="cheque" tone={colors.warn} label="Cheques" onPress={feature('cheques')} />
-          <MenuRow icon="loan" tone="#8D7FE0" label="Loan Accounts" onPress={feature('loan')} last />
+          <MenuRow icon="loan" label="Loan Accounts" onPress={feature('loan')} last />
         </MenuGroup>
 
         <MenuGroup title="Important Utilities">
@@ -140,7 +142,7 @@ export default function Menu() {
             <SubRow label="Backup to e-mail" onPress={backup} />
             <SubRow label="Restore backup" onPress={restore} />
           </MenuRow>
-          <MenuRow icon="tools" tone="#8D7FE0" label="Utilities" last>
+          <MenuRow icon="tools" label="Utilities" last>
             <SubRow label="Import Items" onPress={go('/import-items')} />
             <SubRow label="Export Items" onPress={go('/export-items')} />
             <SubRow label="Close Financial Year" onPress={feature('fy')} />
@@ -152,7 +154,7 @@ export default function Menu() {
         <MenuGroup title="Others">
           <MenuRow icon="pro" tone={colors.gold} label="Plans & Pricing" onPress={go('/pro')} />
           <MenuRow icon="desktop" label="Get Desktop Billing Software" onPress={feature('desktop')} />
-          <MenuRow icon="apps" tone="#8D7FE0" label="Other Products" onPress={feature('products')} />
+          <MenuRow icon="apps" label="Other Products" onPress={feature('products')} />
           <MenuRow icon="megaphone" tone={colors.success} label="Grow Your Business">
             <SubRow label="WhatsApp Marketing" onPress={feature('whatsapp')} />
             <SubRow label="Visiting Card" onPress={go('/card')} />
@@ -188,7 +190,7 @@ export default function Menu() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   banner: { height: 132, borderWidth: 1, borderRadius: 10, padding: 16, overflow: 'hidden', marginRight: 0, justifyContent: 'center' },
   proTag: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.goldSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   proTagText: { fontFamily: fonts.bold, fontSize: 12, color: colors.warn },
@@ -206,4 +208,4 @@ const styles = StyleSheet.create({
   brand: { alignItems: 'center', marginTop: 40, marginBottom: 10, gap: 6, opacity: 0.75 },
   brandName: { fontFamily: fonts.bold, fontSize: 30, color: colors.ink, letterSpacing: -0.8 },
   brandSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted },
-});
+}));

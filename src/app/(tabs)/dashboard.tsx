@@ -7,6 +7,7 @@ import { Glyph, GlyphName } from '@/components/Glyph';
 import { AppHeader, BalanceCard, IconTile, Panel, PillTabs } from '@/components/kit';
 import { tap } from '@/components/ui';
 import { dashboardStats, expensesByCategory, getBusiness, monthlySeries } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { money, moneyShort, todayISO } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -16,14 +17,15 @@ const monthShort = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.sl
 type Metric = 'sales' | 'purchases' | 'expenses' | 'all';
 type Section = 'overview' | 'money' | 'stock';
 const PERIODS = [3, 6, 12] as const;
-const METRIC_COLOR: Record<Exclude<Metric, 'all'>, string> = { sales: colors.accent, purchases: '#C9A14A', expenses: '#B9839A' };
-// Desktop chart palette.
-const DONUT = ['#4A7099', '#94BCE3', '#8E95A1', '#C9A14A', '#6FA58A', '#B9839A', '#1D2D3D'];
+const metricColor = (m: Exclude<Metric, 'all'>) => ({ sales: colors.accent, purchases: '#C9A14A', expenses: '#B9839A' })[m];
+const donutColors = () => [colors.accent, colors.tint, '#8E95A1', '#C9A14A', '#6FA58A', '#B9839A', colors.ink];
 const EDGE: Record<'tl' | 'tr' | 'bl', ViewStyle> = { tl: { borderRightWidth: 1, borderBottomWidth: 1 }, tr: { borderBottomWidth: 1 }, bl: { borderRightWidth: 1 } };
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
 export default function Dashboard() {
+  const theme = useTheme();
+  const donut = donutColors();
   const { width } = useWindowDimensions();
   const [section, setSection] = useState<Section>('overview');
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>(6);
@@ -67,14 +69,15 @@ export default function Dashboard() {
     const of = (k: Exclude<Metric, 'all'>): Series => ({
       key: k,
       label: k === 'sales' ? 'Sales' : k === 'purchases' ? 'Purchases' : 'Expenses',
-      color: METRIC_COLOR[k],
+      color: metricColor(k),
       values: k === 'sales' ? view.sales : k === 'purchases' ? view.purchases : view.expenses,
     });
     if (metric === 'all') return [of('sales'), of('purchases'), of('expenses')];
     const out = [of(metric)];
     if (metric === 'sales' && compare) out.push({ key: 'ly', label: 'Same months last year', color: colors.tint, values: view.salesLastYear, dashed: true });
     return out;
-  }, [view, metric, compare]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `theme` changes what `colors` holds
+  }, [view, metric, compare, theme]);
 
   const chartW = width - 32 - 32;
   const expTotal = sum((data?.exp ?? []).map((e) => e.total));
@@ -140,7 +143,7 @@ export default function Dashboard() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
             {(['sales', 'purchases', 'expenses', 'all'] as Metric[]).map((m) => (
               <Pressable key={m} onPress={() => { tap(); setMetric(m); }} style={[styles.chip, metric === m && styles.chipOn]}>
-                {m !== 'all' ? <View style={[styles.chipDot, { backgroundColor: METRIC_COLOR[m] }]} /> : null}
+                {m !== 'all' ? <View style={[styles.chipDot, { backgroundColor: metricColor(m) }]} /> : null}
                 <Text style={[styles.chipText, metric === m && styles.chipTextOn]}>
                   {m === 'sales' ? 'Sales' : m === 'purchases' ? 'Purchases' : m === 'expenses' ? 'Expenses' : 'Compare all'}
                 </Text>
@@ -182,14 +185,14 @@ export default function Dashboard() {
           {data?.exp.length ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
               <Donut
-                segments={data.exp.slice(0, 7).map((e, i) => ({ value: e.total, color: DONUT[i % DONUT.length] }))}
+                segments={data.exp.slice(0, 7).map((e, i) => ({ value: e.total, color: donut[i % donut.length] }))}
                 center={moneyShort(expTotal, cur)}
                 sub="total"
               />
               <View style={{ flex: 1, gap: 8 }}>
                 {data.exp.slice(0, 5).map((e, i) => (
                   <View key={e.category} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={[styles.legendDot, { backgroundColor: DONUT[i % DONUT.length] }]} />
+                    <View style={[styles.legendDot, { backgroundColor: donut[i % donut.length] }]} />
                     <Text style={styles.legendName} numberOfLines={1}>{e.category}</Text>
                     <Text style={styles.legendPct}>{expTotal ? Math.round((e.total / expTotal) * 100) : 0}%</Text>
                   </View>
@@ -334,7 +337,7 @@ function EmptyLine({ text, ok }: { text: string; ok?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 2 },
   h1: { fontFamily: fonts.bold, fontSize: 17, color: colors.text, letterSpacing: -0.35, minHeight: 36, lineHeight: 36 },
   summary: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.textMuted, marginHorizontal: 16, marginTop: 8 },
@@ -375,4 +378,4 @@ const styles = StyleSheet.create({
   reports: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 10, padding: 14, borderRadius: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   reportsTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
   reportsSub: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-});
+}));

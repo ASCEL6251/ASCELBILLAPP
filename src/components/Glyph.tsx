@@ -2,6 +2,7 @@
 // filled "accent" shape behind a rounded ink outline, so icons read as one family.
 import { memo, ReactElement } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useTheme } from '@/lib/appTheme';
 import { colors } from '@/lib/theme';
 
 type P = { s: string; a: string; w: number };
@@ -330,7 +331,7 @@ export type GlyphName = keyof typeof G;
 export const Glyph = memo(function Glyph({
   name,
   size = 24,
-  color = colors.ink,
+  color = colors.icon,
   accent = colors.tint,
   weight = 1.7,
 }: {
@@ -340,6 +341,7 @@ export const Glyph = memo(function Glyph({
   accent?: string;
   weight?: number;
 }) {
+  useTheme();
   const draw: Draw = G[name] ?? G.info;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">

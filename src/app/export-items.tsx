@@ -1,14 +1,16 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap } from '@/components/ui';
 import { getBusiness, listItems } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { money } from '@/lib/format';
 import { exportItemsCsv } from '@/lib/csv';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
 export default function ExportItems() {
+  useTheme();
   const { view } = useLocalSearchParams<{ view?: string }>();
   const insets = useSafeAreaInsets();
   const { data } = useData(async (db) => ({ biz: await getBusiness(db), items: await listItems(db) }));
@@ -65,7 +67,7 @@ export default function ExportItems() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.card, borderRadius: 6, marginHorizontal: 8, marginTop: 8, padding: 14, gap: 12 },
   pair: { flexDirection: 'row', justifyContent: 'space-between' },
   title: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.card },
   btn: { flex: 1, height: 54, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontFamily: fonts.semibold, fontSize: 13.5, letterSpacing: 0.4 },
-});
+}));

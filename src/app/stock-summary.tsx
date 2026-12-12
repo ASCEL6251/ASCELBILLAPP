@@ -5,6 +5,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stat } from '@/components/kit';
 import { Chip } from '@/components/ui';
 import { getBusiness, listItems } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { money, todayISO, dateLong } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -12,6 +13,7 @@ import { colors, fonts } from '@/lib/theme';
 type Filter = 'all' | 'low' | 'in';
 
 export default function StockSummary() {
+  useTheme();
   const params = useLocalSearchParams<{ low?: string }>();
   const [filter, setFilter] = useState<Filter>(params.low ? 'low' : 'all');
   const { data } = useData(async (db) => ({ biz: await getBusiness(db), items: await listItems(db) }));
@@ -65,7 +67,7 @@ export default function StockSummary() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, paddingHorizontal: 14, paddingVertical: 12 },
   filters: { backgroundColor: colors.card, paddingHorizontal: 14, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 10 },
   small: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted },
@@ -73,4 +75,4 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 6, marginHorizontal: 8, marginTop: 8, padding: 12 },
   name: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   cat: { fontFamily: fonts.medium, fontSize: 10, color: colors.textMuted, backgroundColor: colors.paper, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
-});
+}));

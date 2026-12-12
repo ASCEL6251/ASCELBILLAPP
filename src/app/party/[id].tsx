@@ -9,6 +9,7 @@ import { TxnCard } from '@/components/kit';
 import { Empty, IconBtn, Row, tap } from '@/components/ui';
 import { deleteParty, deletePayment, getBusiness, getInvoice, getParty, listInvoices, partyLedger } from '@/db/repo';
 import type { Invoice } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { dateLabel, money } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { printInvoice, savePdf, sharePdf } from '@/lib/pdf';
@@ -18,6 +19,7 @@ import { statementHtml } from '@/templates/statement';
 type Entry = { kind: 'inv'; date: string; inv: Invoice } | { kind: 'pay'; date: string; id: number; direction: 'in' | 'out'; amount: number; mode: string };
 
 export default function PartyDetail() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const [addOpen, setAddOpen] = useState(false);
@@ -174,7 +176,7 @@ export default function PartyDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.card, marginHorizontal: 8, marginTop: 8, borderRadius: 6, padding: 14, paddingBottom: 0 },
   name: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
   muted: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, marginTop: 2 },
@@ -190,4 +192,4 @@ const styles = StyleSheet.create({
   btn: { flex: 1, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   btnText: { fontFamily: fonts.semibold, fontSize: 14.5, color: '#fff' },
   plus: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-});
+}));

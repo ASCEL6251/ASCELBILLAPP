@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Image, Pressable, useWindowDimensions, View } from 'react-native';
 import { CardView } from '@/components/CardView';
 import { Swatch } from '@/components/ColourPicker';
 import { LogoPalette, type LogoResult } from '@/components/LogoPalette';
@@ -10,6 +10,7 @@ import { SignaturePad } from '@/components/SignaturePad';
 import { Avatar, Button, Card, Field, ListRow, Row, Screen, Segmented, T, success } from '@/components/ui';
 import { getBusiness, updateBusiness } from '@/db/repo';
 import type { Business } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { colors, radius } from '@/lib/theme';
 import { getTemplate, TEMPLATES } from '@/templates';
 import { CARD_TEMPLATES, cardOptions, getCard } from '@/templates/cards';
@@ -18,6 +19,7 @@ import { logoColors, orderForPrint } from '@/templates/color';
 type Tab = 'basic' | 'tax' | 'bank' | 'sign';
 
 export default function BusinessProfile() {
+  useTheme();
   const db = useSQLiteContext();
   const [b, setB] = useState<Business | null>(null);
   const [tab, setTab] = useState<Tab>('basic');
@@ -191,8 +193,8 @@ export default function BusinessProfile() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.paperSunk, marginTop: 8 },
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   logo: { width: 72, height: 72, borderRadius: radius.l, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-});
+}));

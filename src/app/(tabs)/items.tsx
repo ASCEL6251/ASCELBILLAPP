@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { memo, useMemo, useState } from 'react';
-import { FlatList, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Share, Text, TextInput, View } from 'react-native';
 import { Glyph } from '@/components/Glyph';
 import { AppHeader, FabPill, IconTile, KpiCell, TileGrid, SectionTitle, Stat, TinyIcon } from '@/components/kit';
 import { Empty, tap } from '@/components/ui';
 import { getBusiness, listItems } from '@/db/repo';
 import type { Item } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { money, moneyShort } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -14,6 +15,7 @@ import { colors, fonts } from '@/lib/theme';
 type Filter = 'all' | 'goods' | 'service' | 'low';
 
 export default function Items() {
+  useTheme();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const { data } = useData(async (db) => ({ biz: await getBusiness(db), items: await listItems(db) }));
@@ -117,6 +119,7 @@ export default function Items() {
 }
 
 const ItemCard = memo(function ItemCard({ item, cur, onShare }: { item: Item; cur: string; onShare: () => void }) {
+  useTheme();
   const low = !item.is_service && item.stock <= item.min_stock;
   const margin = item.sale_price > 0 && item.purchase_price > 0 ? ((item.sale_price - item.purchase_price) / item.sale_price) * 100 : null;
   return (
@@ -153,7 +156,7 @@ const ItemCard = memo(function ItemCard({ item, cur, onShare }: { item: Item; cu
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   strip: { flexDirection: 'row', marginHorizontal: 16, marginTop: 4, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 42, marginHorizontal: 16, paddingHorizontal: 14, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line },
   searchInput: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.text, paddingVertical: 0 },
@@ -169,4 +172,4 @@ const styles = StyleSheet.create({
   statLabel: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint },
   stock: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, marginTop: 3 },
   stockText: { fontFamily: fonts.semibold, fontSize: 13.5, fontVariant: ['tabular-nums'] },
-});
+}));

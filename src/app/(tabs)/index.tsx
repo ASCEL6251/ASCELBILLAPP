@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActionSheetIOS, Alert, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionSheetIOS, Alert, FlatList, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ActionPanel, ShortcutSheet } from '@/components/ActionPanel';
 import { Glyph } from '@/components/Glyph';
 import { AppHeader, BalanceCard, KpiCell, KpiRow, PillTabs, SectionTitle, TxnCard } from '@/components/kit';
 import { Empty, tap } from '@/components/ui';
 import { deleteInvoice, getBusiness, getInvoice, getPrefs, homePulse, listInvoices, listParties, setPref } from '@/db/repo';
 import type { DocType, Invoice, PartyWithBalance } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { DOCS, DOC_TYPES } from '@/lib/docs';
 import { dateLabel, money, moneyShort } from '@/lib/format';
 import { useData } from '@/lib/hooks';
@@ -30,6 +31,7 @@ const SHORT: Partial<Record<DocType, string>> = {
 };
 
 export default function Home() {
+  useTheme();
   const [tab, setTab] = useState<Tab>('txn');
   const [q, setQ] = useState('');
   const [pq, setPq] = useState('');
@@ -282,7 +284,7 @@ function SearchRow({ value, onChange, placeholder }: { value: string; onChange: 
   );
 }
 
-const AVATAR_TONES = [colors.accent, colors.success, colors.warn, colors.violet, colors.danger, '#2B62B8'];
+const avatarTones = () => [colors.accent, colors.success, colors.warn, colors.violet, colors.danger, '#2B62B8'];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -292,7 +294,7 @@ function initials(name: string) {
 function PartyRow({ p, currency, first, last }: { p: PartyWithBalance; currency: string; first: boolean; last: boolean }) {
   const get = p.balance > 0.004;
   const give = p.balance < -0.004;
-  const tone = AVATAR_TONES[p.id % AVATAR_TONES.length];
+  const tone = avatarTones()[p.id % 6];
   return (
     <Pressable
       onPress={() => { tap(); router.push(`/party/${p.id}`); }}
@@ -325,7 +327,7 @@ function PartyRow({ p, currency, first, last }: { p: PartyWithBalance; currency:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -364,4 +366,4 @@ const styles = StyleSheet.create({
   partyAmt: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, fontVariant: ['tabular-nums'] },
   partyTag: { fontFamily: fonts.medium, fontSize: 11, color: colors.textFaint, marginTop: 2 },
   partyHr: { position: 'absolute', left: 64, right: 14, bottom: 0, height: 1, backgroundColor: colors.lineSubtle },
-});
+}));

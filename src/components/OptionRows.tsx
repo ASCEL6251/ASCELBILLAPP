@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { themedStyles } from '@/lib/appTheme';
 import { colors } from '@/lib/theme';
 import type { FontChoice } from '@/templates/options';
 import { Chip, T, tap } from './ui';
@@ -33,6 +34,6 @@ export function ChoiceRow<V extends string>({ label, options, value, onChange }:
 
 export const FONT_CHOICES: readonly (readonly [FontChoice, string])[] = [['auto', 'As designed'], ['sans', 'Clean'], ['serif', 'Classic'], ['round', 'Rounded'], ['mono', 'Typed']];
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-});
+}));

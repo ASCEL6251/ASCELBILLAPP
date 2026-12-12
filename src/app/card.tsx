@@ -11,6 +11,7 @@ import { ChoiceRow, FONT_CHOICES, ToggleRow } from '@/components/OptionRows';
 import { Button, Chip, Field, ListRow, Row, Screen, Segmented, Sheet, success, T, tap } from '@/components/ui';
 import { getBusiness, updateBusiness } from '@/db/repo';
 import type { Business } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { savePdf } from '@/lib/pdf';
 import { colors, fonts, radius } from '@/lib/theme';
 import { CARD_GROUPS, CARD_TEMPLATES, cardColor, cardOptions, cardPdf, cardSheet, getCard, type CardOptions } from '@/templates/cards';
@@ -23,6 +24,7 @@ const QR = [['contact', 'Save contact'], ['upi', 'UPI payment'], ['none', 'No QR
 const PICTURE = 1600;
 
 export default function VisitingCard() {
+  useTheme();
   const db = useSQLiteContext();
   const [biz, setBiz] = useState<Business | null>(null);
   const [o, setO] = useState<CardOptions | null>(null);
@@ -183,10 +185,10 @@ export default function VisitingCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   hidden: { position: 'absolute', left: -5000, top: 0 },
   stage: { alignItems: 'center', paddingVertical: 14, backgroundColor: colors.sunken, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   cell: { alignItems: 'center', justifyContent: 'center', padding: 6, borderRadius: radius.l, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.card },
   note: { backgroundColor: colors.tintSoft, borderRadius: radius.m, padding: 10, marginBottom: 14 },
-});
+}));

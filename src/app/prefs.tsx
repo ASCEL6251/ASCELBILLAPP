@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 're
 import { ProBadge } from '@/components/kit';
 import { tap } from '@/components/ui';
 import { getPrefs, setPref } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
@@ -52,6 +53,7 @@ const GROUPS: Record<string, { title: string; prefs: Pref[] }> = {
 };
 
 export default function Prefs() {
+  useTheme();
   const { group } = useLocalSearchParams<{ group?: string }>();
   const g = GROUPS[group ?? 'item'] ?? GROUPS.item;
   const { data, db, reload } = useData(getPrefs);
@@ -85,10 +87,10 @@ export default function Prefs() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   label: { fontFamily: fonts.body, fontSize: 14, color: colors.text, flexShrink: 1 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   step: { fontFamily: fonts.medium, fontSize: 20, color: colors.textMuted },
   stepVal: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text, borderBottomWidth: 1, borderBottomColor: colors.text, minWidth: 18, textAlign: 'center' },
-});
+}));

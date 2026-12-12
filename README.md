@@ -60,6 +60,7 @@ Most small sellers in India still bill on paper or in WhatsApp chats. The apps t
 | **Home** | See what to collect and pay, what sold today, overdue bills and low stock at a glance. New Sale, Received and Paid stay fixed, and up to 8 shortcuts can be pinned. The centre + button creates anything; hold it to start a sale bill. |
 | **Invoices** | Create sale invoices, estimates and purchases. An estimate converts into a sale in one tap. Per-line GST, discount, shipping, round-off and the amount in words in Indian numbering. |
 | **Designs** | 43 bill designs: A4, A4 sideways, A5 (both ways) and 2, 3 and 4 inch receipt rolls. Change the colour, lettering, title, logo size and which sections are printed, on a live page. Uploading a logo sets the colours. |
+| **App colour** | 12 ready colours, your logo colours or any colour code, in Settings. Buttons, icons and charts follow it; text and money in/out colours do not. |
 | **Visiting card** | 22 two-sided cards with a contact or UPI QR code. Share as a picture, a print-shop PDF, or 10 cards on an A4 sheet. |
 | **Share and print** | Share the PDF to any app, send a WhatsApp payment reminder, or print. |
 | **Parties** | Customers and suppliers with running balances ("You'll get" and "You'll give"), and a ledger statement PDF. |

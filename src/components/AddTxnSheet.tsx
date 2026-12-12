@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { DocType } from '@/db/types';
+import { themedStyles } from '@/lib/appTheme';
 import { colors, fonts } from '@/lib/theme';
 import type { GlyphName } from './Glyph';
 import { IconTile } from './kit';
@@ -66,8 +67,8 @@ export function AddTxnSheet({ visible, onClose }: { visible: boolean; onClose: (
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line, paddingVertical: 8 },
   cell: { width: '25%', alignItems: 'center', paddingVertical: 8, gap: 6 },
   label: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 2 },
-});
+}));

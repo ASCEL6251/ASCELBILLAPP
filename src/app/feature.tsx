@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { IconName } from '@/components/ui';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { colors, fonts } from '@/lib/theme';
 
 const FEATURES: Record<string, { title: string; icon: IconName; body: string }> = {
@@ -26,6 +27,7 @@ const FEATURES: Record<string, { title: string; icon: IconName; body: string }> 
 };
 
 export default function Feature() {
+  useTheme();
   const { key } = useLocalSearchParams<{ key: string }>();
   const f = FEATURES[key ?? ''] ?? { title: 'Coming soon', icon: 'sparkles-outline' as IconName, body: 'This feature is on the way.' };
   return (
@@ -38,7 +40,7 @@ export default function Feature() {
             <View style={[styles.line, { width: 60 }]} />
             <View style={[styles.line, { width: 90 }]} />
           </View>
-          <View style={styles.iconWrap}><Ionicons name={f.icon} size={30} color={colors.ink} /></View>
+          <View style={styles.iconWrap}><Ionicons name={f.icon} size={30} color={colors.icon} /></View>
         </View>
         <Text style={styles.body}>{f.body}</Text>
       </View>
@@ -46,7 +48,7 @@ export default function Feature() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 80 },
   art: { width: 170, height: 120, marginBottom: 26 },
   paper: { position: 'absolute', left: 0, top: 10, width: 150, height: 96, borderRadius: 6, backgroundColor: colors.warnSoft, padding: 14, gap: 10 },
@@ -54,4 +56,4 @@ const styles = StyleSheet.create({
   line: { height: 3, backgroundColor: colors.ink, borderRadius: 2 },
   iconWrap: { position: 'absolute', right: 0, bottom: 0, width: 58, height: 58, borderRadius: 29, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: '#fff' },
   body: { fontFamily: fonts.body, fontSize: 13.5, color: colors.textMuted, textAlign: 'center', lineHeight: 20 },
-});
+}));

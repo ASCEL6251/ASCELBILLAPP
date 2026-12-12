@@ -5,6 +5,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { statusOf } from '@/components/InvoiceCard';
 import { Badge, Button, Card, Chip, Divider, Field, IconBtn, IconName, KV, Row, Screen, Sheet, T, tap, success } from '@/components/ui';
 import { convertEstimate, deleteInvoice, getBusiness, getInvoice, recordInvoicePayment } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { isInterState } from '@/lib/calc';
 import { dateLong, money, num } from '@/lib/format';
 import { useData } from '@/lib/hooks';
@@ -16,6 +17,7 @@ import { docMeta } from '@/lib/docs';
 const MODES = ['Cash', 'UPI', 'Card', 'Bank', 'Cheque'];
 
 export default function InvoiceDetail() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, db, reload } = useData(async (db) => ({ biz: await getBusiness(db), inv: await getInvoice(db, Number(id)) }), [id]);
   const [paySheet, setPaySheet] = useState(false);
@@ -127,7 +129,7 @@ export default function InvoiceDetail() {
         <Row style={{ marginTop: 14, justifyContent: 'space-between' }}>
           {actions.map((a) => (
             <Pressable key={a.label} onPress={() => { tap(); a.onPress(); }} style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}>
-              <View style={styles.actionIcon}><Ionicons name={a.icon} size={21} color={colors.ink} /></View>
+              <View style={styles.actionIcon}><Ionicons name={a.icon} size={21} color={colors.icon} /></View>
               <T v="label" style={{ fontSize: 12, color: colors.text }}>{a.label}</T>
             </Pressable>
           ))}
@@ -190,7 +192,7 @@ export default function InvoiceDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   track: { height: 6, borderRadius: 3, backgroundColor: colors.sunken, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.tint },
   action: { alignItems: 'center', gap: 6, width: '23%' },
@@ -204,4 +206,4 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
   },
-});
+}));

@@ -3,12 +3,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, View } from 'react-native';
 import { Badge, Button, Card, Empty, IconBtn, KV, Row, Screen, T } from '@/components/ui';
 import { deleteItem, getBusiness, getItem, itemMovements } from '@/db/repo';
+import { useTheme } from '@/lib/appTheme';
 import { dateLabel, money } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 import { docMeta } from '@/lib/docs';
 
 export default function ItemDetail() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, db } = useData(
     async (db) => ({ biz: await getBusiness(db), item: await getItem(db, Number(id)), moves: await itemMovements(db, Number(id)) }),

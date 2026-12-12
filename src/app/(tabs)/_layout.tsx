@@ -1,12 +1,13 @@
 import { Redirect, router, Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddTxnSheet } from '@/components/AddTxnSheet';
 import { Glyph, GlyphName } from '@/components/Glyph';
 import { tap } from '@/components/ui';
 import { getBusiness } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
@@ -87,6 +88,7 @@ function CreateButton({ onPress }: { onPress: () => void }) {
 }
 
 export default function TabsLayout() {
+  useTheme();
   const { data: biz, loading } = useData(getBusiness);
   if (loading || !biz) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
   if (!biz.onboarded) return <Redirect href="/welcome" />;
@@ -101,11 +103,11 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { backgroundColor: colors.canvas, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 6 },
   bar: { flexDirection: 'row', paddingHorizontal: 8 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
   create: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   iconPill: { width: 46, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textMuted },
-});
+}));

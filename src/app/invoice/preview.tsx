@@ -13,6 +13,7 @@ import { GroupChips, inGroup, TemplateCell, TemplateGallery, type Filter } from 
 import { Field, Segmented, success, tap } from '@/components/ui';
 import { getBusiness, getInvoice, updateBusiness, updateInvoiceDesign } from '@/db/repo';
 import type { Business, FullInvoice } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { money } from '@/lib/format';
 import { printInvoice, sharePdf, whatsappReminder } from '@/lib/pdf';
 import { colors, fonts, shadow } from '@/lib/theme';
@@ -28,6 +29,7 @@ const VIEWPORT = '<meta name="viewport" content="width=device-width, initial-sca
  * With an invoice `id` it changes that bill; without one it shows a sample and sets the default for new bills.
  */
 export default function Preview() {
+  useTheme();
   const { id, fresh } = useLocalSearchParams<{ id?: string; fresh?: string }>();
   const sample = !id;
   const db = useSQLiteContext();
@@ -126,7 +128,7 @@ export default function Preview() {
       {/* top bar */}
       <View style={[styles.top, { paddingTop: insets.top + 6 }]}>
         <Pressable accessibilityLabel="Close" hitSlop={8} onPress={close} style={styles.roundBtn}>
-          <Ionicons name="close" size={20} color={colors.ink} />
+          <Ionicons name="close" size={20} color={colors.icon} />
         </Pressable>
         <View style={{ flex: 1, marginHorizontal: 12 }}>
           <Text style={styles.title}>{sample ? 'Bill designs' : 'Choose a design'}</Text>
@@ -249,7 +251,7 @@ export default function Preview() {
 /** Width of one design in the strip, gap included. */
 const CELL = 92;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10 },
   roundBtn: { width: 40, height: 40, borderRadius: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink, letterSpacing: -0.2 },
@@ -257,7 +259,7 @@ const styles = StyleSheet.create({
   doneBtn: { height: 40, paddingHorizontal: 18, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: fonts.semibold, fontSize: 14, color: '#fff' },
   frame: { flex: 1, borderRadius: 10, overflow: 'hidden', backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, ...shadow.card },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(29,45,61,0.08)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.tintSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontFamily: fonts.semibold, fontSize: 10.5, color: colors.ink },
   panel: { backgroundColor: colors.card, borderTopLeftRadius: 10, borderTopRightRadius: 10, marginTop: 12, paddingTop: 16, ...shadow.card },
   panelHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20 },
@@ -267,4 +269,4 @@ const styles = StyleSheet.create({
   iconAction: { width: 50, height: 50, borderRadius: 10, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
   primary: { flex: 1, height: 50, borderRadius: 10, backgroundColor: colors.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   primaryText: { fontFamily: fonts.semibold, fontSize: 15, color: '#fff' },
-});
+}));

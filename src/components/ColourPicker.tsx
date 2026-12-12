@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { themedStyles } from '@/lib/appTheme';
 import { colors } from '@/lib/theme';
 import { isHex, SWATCHES } from '@/templates/color';
 import { Field, T, tap } from './ui';
@@ -67,11 +68,11 @@ export function ColourPicker({ value, onChange, logo, palette }: { value: string
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   ring: { padding: 2, borderWidth: 2, borderColor: 'transparent' },
   dot: { overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)' },
   half: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%' },
   label: { marginBottom: 6, fontSize: 12.5 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginLeft: -4 },
   hint: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.tintSoft, borderRadius: 8, padding: 10, marginBottom: 14 },
-});
+}));

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { themedStyles } from '@/lib/appTheme';
 import { colors, radius } from '@/lib/theme';
 import { Button, Row, T } from './ui';
 
@@ -34,7 +35,7 @@ export function SignaturePad({
         {...responder.panHandlers}
       >
         <Svg width="100%" height="100%" pointerEvents="none" viewBox={`0 0 ${VB_W} ${VB_H}`}>
-          <Path d={path || 'M0 0'} stroke={colors.ink} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <Path d={path || 'M0 0'} stroke="#1D2D3D" strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
         {!path ? (
           <View style={styles.hint} pointerEvents="none">
@@ -97,7 +98,7 @@ function createResponder(store: PadStore, setPath: (p: string) => void) {
   });
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   pad: {
     width: '100%',
     aspectRatio: VB_W / VB_H,
@@ -109,4 +110,4 @@ const styles = StyleSheet.create({
   },
   hint: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   baseline: { position: 'absolute', left: 24, right: 24, bottom: 26, height: 1, backgroundColor: colors.lineStrong },
-});
+}));

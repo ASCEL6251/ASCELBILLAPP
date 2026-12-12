@@ -53,7 +53,7 @@ export function MiniBars({
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="barNow" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#CFE4F8" />
+            <Stop offset="0" stopColor={colors.tint} />
             <Stop offset="1" stopColor={colors.accent} />
           </LinearGradient>
           <LinearGradient id="barPast" x1="0" y1="0" x2="0" y2="1">

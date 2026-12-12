@@ -5,6 +5,7 @@ export const colors = {
   ink: '#1D2D3D',
   inkDeep: '#142130',
   inkRaised: '#23374B',
+  icon: '#1D2D3D',
   tint: '#94BCE3',
   onInk: '#F2F2F3',
   onInkMuted: '#9FB0C1',

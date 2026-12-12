@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import {
   Avatar, Badge, Button, Card, Chip, Divider, Field, KV, Row, Screen, SearchBar, Sheet, T, tap, success,
 } from '@/components/ui';
@@ -10,6 +10,7 @@ import {
   getBusiness, getInvoice, getParty, listItems, listParties, nextInvoiceNumber, saveInvoice, saveParty,
 } from '@/db/repo';
 import type { Business, DocType, InvoiceLine, Item, PartyWithBalance } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { computeLine, computeTotals, isInterState } from '@/lib/calc';
 import { addDays, dateLong, money, num, todayISO } from '@/lib/format';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -33,6 +34,7 @@ interface PartyPick {
 }
 
 export default function InvoiceEditor() {
+  useTheme();
   const params = useLocalSearchParams<{ type?: DocType; id?: string; partyId?: string }>();
   const db = useSQLiteContext();
   const editId = params.id ? Number(params.id) : undefined;
@@ -434,7 +436,7 @@ function ItemPicker({ visible, onClose, onPick, cur, type }: { visible: boolean;
         keyboardShouldPersistTaps="handled"
         renderItem={({ item: i }) => (
           <Pressable onPress={() => { tap(); onPick(fromItem(i)); }} style={({ pressed }) => [styles.pickRow, pressed && { backgroundColor: colors.paperSunk }]}>
-            <View style={[styles.plus, { backgroundColor: colors.paperSunk }]}><Ionicons name="cube-outline" size={18} color={colors.ink} /></View>
+            <View style={[styles.plus, { backgroundColor: colors.paperSunk }]}><Ionicons name="cube-outline" size={18} color={colors.icon} /></View>
             <View style={{ flex: 1 }}>
               <T v="h3">{i.name}</T>
               <T v="small" style={{ fontSize: 12 }}>
@@ -494,12 +496,12 @@ function LineEditor({
       <Row gap={10}>
         <View style={{ flex: 1 }}>
           <View style={styles.stepper}>
-            <Pressable hitSlop={6} onPress={() => setQty(String(Math.max(1, num(qty) - 1)))} style={styles.stepBtn}><Ionicons name="remove" size={18} color={colors.ink} /></Pressable>
+            <Pressable hitSlop={6} onPress={() => setQty(String(Math.max(1, num(qty) - 1)))} style={styles.stepBtn}><Ionicons name="remove" size={18} color={colors.icon} /></Pressable>
             <View style={{ flex: 1, alignItems: 'center' }}>
               <T v="small" style={{ fontSize: 11 }}>Qty ({unit})</T>
               <TextInput value={qty} onChangeText={setQty} keyboardType="decimal-pad" style={[styles.inlineInput, { textAlign: 'center', marginTop: 0 }]} />
             </View>
-            <Pressable hitSlop={6} onPress={() => setQty(String(num(qty) + 1))} style={styles.stepBtn}><Ionicons name="add" size={18} color={colors.ink} /></Pressable>
+            <Pressable hitSlop={6} onPress={() => setQty(String(num(qty) + 1))} style={styles.stepBtn}><Ionicons name="add" size={18} color={colors.icon} /></Pressable>
           </View>
         </View>
         <Field label="Rate" prefix={cur} value={rate} onChangeText={setRate} keyboardType="decimal-pad" containerStyle={{ flex: 1 }} placeholder="0" />
@@ -524,7 +526,7 @@ function LineEditor({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   k: { fontSize: 11.5, fontFamily: fonts.medium },
   eyebrow: { marginTop: 22, marginBottom: 10 },
   inlineInput: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text, paddingVertical: 2, marginTop: 2 },
@@ -540,7 +542,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.tint,
-    backgroundColor: 'rgba(148,188,227,0.08)',
+    backgroundColor: colors.tintSoft,
   },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.m },
   stepper: {
@@ -555,4 +557,4 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   stepBtn: { width: 34, height: 34, borderRadius: 8, backgroundColor: colors.paperSunk, alignItems: 'center', justifyContent: 'center' },
-});
+}));

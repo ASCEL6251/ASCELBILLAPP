@@ -5,6 +5,7 @@ import { FabPill } from '@/components/kit';
 import { Button, Chip, Field, Row, Sheet, success, tap } from '@/components/ui';
 import { addExpense, deleteExpense, getBusiness, listExpenses } from '@/db/repo';
 import type { Expense } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { dateLabel, money, num, todayISO } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -13,6 +14,7 @@ const CATS = ['Shop Rent', 'Salary', 'Electricity', 'Petrol', 'Tea', 'Transport'
 type Tab = 'cat' | 'items';
 
 export default function Expenses() {
+  useTheme();
   const params = useLocalSearchParams<{ add?: string; tab?: string }>();
   const { data, db, reload } = useData(async (db) => ({ biz: await getBusiness(db), list: await listExpenses(db) }));
   const [tab, setTab] = useState<Tab>(params.tab === 'items' ? 'items' : 'cat');
@@ -104,7 +106,7 @@ export default function Expenses() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabOn: { borderBottomColor: colors.accent },
@@ -117,4 +119,4 @@ const styles = StyleSheet.create({
   sub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint, marginTop: 2 },
   amt: { fontFamily: fonts.medium, fontSize: 14, color: colors.text, fontVariant: ['tabular-nums'] },
   empty: { fontFamily: fonts.body, fontSize: 13, color: colors.textMuted, textAlign: 'center', marginTop: 40, paddingHorizontal: 30 },
-});
+}));

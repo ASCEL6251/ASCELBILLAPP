@@ -3,6 +3,7 @@
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { moneyShort } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 
@@ -57,6 +58,7 @@ export const TrendChart = memo(function TrendChart({
   kind: ChartKind;
   currency: string;
 }) {
+  useTheme();
   const [sel, setSel] = useState<number | null>(null);
   const axisW = 40;
   const padTop = 12;
@@ -195,6 +197,7 @@ export const Donut = memo(function Donut({
   center: string;
   sub?: string;
 }) {
+  useTheme();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const total = segments.reduce((a, s) => a + s.value, 0);
@@ -245,7 +248,7 @@ export const Sparkline = memo(function Sparkline({ values, color, width = 72, he
   );
 });
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   axis: { position: 'absolute', left: 0, width: 36, fontFamily: fonts.body, fontSize: 10, color: colors.textFaint },
   xLabel: { flex: 1, textAlign: 'center', fontFamily: fonts.body, fontSize: 10.5, color: colors.textFaint, marginTop: 4 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14, marginTop: 12 },
@@ -259,4 +262,4 @@ const styles = StyleSheet.create({
   tipVal: { fontFamily: fonts.semibold, fontSize: 12.5, color: '#fff', fontVariant: ['tabular-nums'] },
   donutVal: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink, maxWidth: '70%' },
   donutSub: { fontFamily: fonts.body, fontSize: 11, color: colors.textMuted, marginTop: 1 },
-});
+}));

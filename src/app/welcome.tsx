@@ -8,9 +8,11 @@ import { Button, Mark, T, success } from '@/components/ui';
 import { pickBackup, restoreBackup } from '@/db/backup';
 import { updateBusiness } from '@/db/repo';
 import { seedDemo } from '@/db/seed';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { colors, fonts, radius } from '@/lib/theme';
 
 export default function Welcome() {
+  useTheme();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const [name, setName] = useState('');
@@ -96,7 +98,7 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   grid: { position: 'absolute', left: 0, right: 0, top: 0, height: 500, opacity: 0.25 },
   gl: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.onInkMuted },
   markWrap: { width: 72, height: 72, borderRadius: 10, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
@@ -112,4 +114,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 16,
   },
-});
+}));

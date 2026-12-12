@@ -6,12 +6,14 @@ import { Alert, FlatList, Pressable, View } from 'react-native';
 import { Avatar, Button, Card, Chip, Field, Row, Screen, SearchBar, Sheet, T, tap, success } from '@/components/ui';
 import { addPayment, getBusiness, getParty, listParties } from '@/db/repo';
 import type { PartyWithBalance } from '@/db/types';
+import { useTheme } from '@/lib/appTheme';
 import { addDays, dateLong, money, num, todayISO } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 
 const MODES = ['Cash', 'UPI', 'Card', 'Bank', 'Cheque'];
 
 export default function PaymentScreen() {
+  useTheme();
   const params = useLocalSearchParams<{ direction?: 'in' | 'out'; partyId?: string }>();
   const db = useSQLiteContext();
   const direction = params.direction === 'out' ? 'out' : 'in';

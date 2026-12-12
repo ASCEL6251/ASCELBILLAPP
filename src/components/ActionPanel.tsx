@@ -2,7 +2,8 @@
 // then a fixed grid of shortcuts. Nothing scrolls sideways, so nothing is hidden.
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { themedStyles } from '@/lib/appTheme';
 import { MAX_SHORTCUTS, SHORTCUTS } from '@/lib/shortcuts';
 import { colors, fonts } from '@/lib/theme';
 import { Glyph, GlyphName } from './Glyph';
@@ -90,7 +91,7 @@ export function ShortcutSheet({ visible, selected, onChange, onClose }: { visibl
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   pressed: { opacity: 0.86, transform: [{ scale: 0.98 }] },
   panel: { marginHorizontal: 16, marginTop: 10, marginBottom: 10, padding: 10, backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.line },
   row: { flexDirection: 'row', gap: 8 },
@@ -107,4 +108,4 @@ const styles = StyleSheet.create({
   cellText: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 14, minHeight: 28, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 2 },
   badge: { position: 'absolute', top: -5, right: -5, minWidth: 19, height: 19, borderRadius: 8, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: fonts.bold, fontSize: 9.5, color: '#fff' },
-});
+}));

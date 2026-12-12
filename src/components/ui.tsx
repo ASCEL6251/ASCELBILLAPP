@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { themedStyles } from '@/lib/appTheme';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -217,7 +218,7 @@ export function Button({
 export function IconBtn({
   name,
   onPress,
-  color = colors.ink,
+  color = colors.icon,
   bg = 'transparent',
   size = 22,
   style,
@@ -447,7 +448,7 @@ export function ListRow({
       style={({ pressed }) => [styles.listRow, pressed && onPress && { backgroundColor: colors.paperSunk }]}
     >
       <View style={[styles.listIcon, danger && { backgroundColor: colors.dangerSoft }]}>
-        <Ionicons name={icon} size={19} color={danger ? colors.danger : colors.ink} />
+        <Ionicons name={icon} size={19} color={danger ? colors.danger : colors.icon} />
       </View>
       <View style={{ flex: 1 }}>
         <T v="h3" style={danger && { color: colors.danger }}>{title}</T>
@@ -458,7 +459,7 @@ export function ListRow({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     backgroundColor: colors.paperRaised,
     borderRadius: radius.l,
@@ -536,4 +537,4 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.lineStrong, marginBottom: 12 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.m },
   listIcon: { width: 38, height: 38, borderRadius: 8, backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.lineSubtle, alignItems: 'center', justifyContent: 'center' },
-});
+}));

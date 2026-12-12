@@ -1,15 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { TemplateThumb } from '@/components/TemplateThumb';
 import { Badge, Button, Card, Field, ListRow, Screen, Section, T, success } from '@/components/ui';
 import { getBusiness, updateBusiness } from '@/db/repo';
 import type { Business } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { colors, radius } from '@/lib/theme';
 import { getTemplate, resolveColor, SIZES, TEMPLATES } from '@/templates';
 
 export default function Settings() {
+  useTheme();
   const db = useSQLiteContext();
   const [b, setB] = useState<Business | null>(null);
 
@@ -56,6 +58,6 @@ export default function Settings() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   thumb: { width: 84, height: 100, borderRadius: radius.m, backgroundColor: colors.sunken, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-});
+}));

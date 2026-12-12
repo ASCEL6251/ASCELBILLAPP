@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Card, Chip, Divider, Empty, KV, Row, Screen, Segmented, T } from '@/components/ui';
 import { dashboardStats, getBusiness, gstSummary, salesByItem, salesByParty } from '@/db/repo';
+import { useTheme } from '@/lib/appTheme';
 import { money, toISO, todayISO } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
@@ -23,6 +24,7 @@ function rangeOf(r: Range): [string, string] {
 const TITLES: Record<Tab, string> = { overview: 'Profit & Loss', party: 'Party Report', item: 'Item Report', gst: 'GST Report' };
 
 export default function Report() {
+  useTheme();
   const params = useLocalSearchParams<{ tab?: string }>();
   const initial: Tab = params.tab === 'party' || params.tab === 'item' || params.tab === 'gst' ? params.tab : 'overview';
   const [range, setRange] = useState<Range>('month');

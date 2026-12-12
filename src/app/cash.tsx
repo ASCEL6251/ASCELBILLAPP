@@ -4,11 +4,13 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap } from '@/components/ui';
 import { cashLedger, dashboardStats, getBusiness } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { dateLong, money } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
 export default function CashInHand() {
+  useTheme();
   const insets = useSafeAreaInsets();
   const { data } = useData(async (db) => ({ biz: await getBusiness(db), s: await dashboardStats(db), rows: await cashLedger(db) }));
   const cur = data?.biz.currency ?? '₹';
@@ -56,7 +58,7 @@ export default function CashInHand() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   balance: { margin: 12, padding: 14, borderRadius: 8, backgroundColor: colors.successSoft },
   balLabel: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted },
   balVal: { fontFamily: fonts.bold, fontSize: 22, color: colors.success, marginTop: 4 },
@@ -71,4 +73,4 @@ const styles = StyleSheet.create({
   btn: { flex: 1, height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   btnGhost: { borderWidth: 1.5, borderColor: colors.ink, backgroundColor: '#fff' },
   btnText: { fontFamily: fonts.semibold, fontSize: 14.5 },
-});
+}));

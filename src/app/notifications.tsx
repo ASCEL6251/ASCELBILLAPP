@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { dashboardStats, getBusiness } from '@/db/repo';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { money } from '@/lib/format';
 import { useData } from '@/lib/hooks';
 import { colors, fonts } from '@/lib/theme';
 
 export default function Notifications() {
+  useTheme();
   const { data } = useData(async (db) => ({ biz: await getBusiness(db), s: await dashboardStats(db) }));
   const cur = data?.biz.currency ?? '₹';
   const notes: { icon: keyof typeof Ionicons.glyphMap; tone: string; title: string; body: string; go: string }[] = [];
@@ -30,8 +32,8 @@ export default function Notifications() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.card, marginHorizontal: 8, marginTop: 8, borderRadius: 6, padding: 14 },
   title: { fontFamily: fonts.semibold, fontSize: 14.5, color: colors.text },
   body: { fontFamily: fonts.body, fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
-});
+}));

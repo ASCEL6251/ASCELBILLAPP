@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { themedStyles } from '@/lib/appTheme';
 import { colors, fonts } from '@/lib/theme';
 import { GROUPS, resolveColor, SIZES, TEMPLATES, type Group, type TemplateDef } from '@/templates';
 import { TemplateThumb } from './TemplateThumb';
@@ -75,8 +76,8 @@ function Gallery({ onClose, value, color, onPick }: Parameters<typeof TemplateGa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   thumb: { width: 80, height: 98, borderRadius: 8, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.sunken, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   on: { borderColor: colors.accent, backgroundColor: colors.tintSoft },
   mark: { position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-});
+}));

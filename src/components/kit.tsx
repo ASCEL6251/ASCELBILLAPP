@@ -7,6 +7,7 @@ import { ComponentProps, memo, ReactNode, useState } from 'react';
 import { Image, LayoutAnimation, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Business, DocType, Invoice } from '@/db/types';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { docMeta } from '@/lib/docs';
 import { dateLabel, money } from '@/lib/format';
 import { colors, fonts, shadow } from '@/lib/theme';
@@ -48,6 +49,7 @@ export const IconTile = memo(function IconTile({
   glyph?: number;
   solid?: boolean;
 }) {
+  useTheme();
   return (
     <View
       style={{
@@ -61,7 +63,7 @@ export const IconTile = memo(function IconTile({
         justifyContent: 'center',
       }}
     >
-      <Glyph name={name} size={glyph ?? Math.round(size * 0.5)} color={solid ? '#fff' : colors.ink} accent={solid ? 'rgba(255,255,255,0.45)' : colors.tint} />
+      <Glyph name={name} size={glyph ?? Math.round(size * 0.5)} color={solid ? '#fff' : colors.icon} accent={solid ? 'rgba(255,255,255,0.45)' : colors.tint} />
     </View>
   );
 });
@@ -349,6 +351,7 @@ export const TxnCard = memo(function TxnCard({
   onShare?: () => void;
   onMore?: () => void;
 }) {
+  useTheme();
   const meta = docMeta(inv.type);
   const bal = Math.max(0, inv.total - inv.received);
   const st = invoiceStatus(inv);
@@ -393,7 +396,7 @@ export const TxnCard = memo(function TxnCard({
 export function TinyIcon({ name, onPress, dots }: { name: GlyphName; onPress: () => void; dots?: boolean }) {
   return (
     <Pressable hitSlop={6} onPress={() => { tap(); onPress(); }} style={({ pressed }) => [styles.tiny, pressed && { backgroundColor: colors.tintSoft }]}>
-      {dots ? <Ionicons name="ellipsis-horizontal" size={17} color={colors.ink} /> : <Glyph name={name} size={18} />}
+      {dots ? <Ionicons name="ellipsis-horizontal" size={17} color={colors.icon} /> : <Glyph name={name} size={18} />}
     </Pressable>
   );
 }
@@ -488,7 +491,7 @@ export function ProBadge() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   pressed: { opacity: 0.88, transform: [{ scale: 0.985 }] },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, backgroundColor: colors.canvas, gap: 8 },
   headerLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -552,4 +555,4 @@ const styles = StyleSheet.create({
   subHint: { fontSize: 11.5, color: colors.textMuted },
   pro: { backgroundColor: colors.goldSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   proText: { fontFamily: fonts.bold, fontSize: 9.5, color: colors.warn, letterSpacing: 0.6 },
-});
+}));

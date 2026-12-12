@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap } from '@/components/ui';
+import { themedStyles, useTheme } from '@/lib/appTheme';
 import { colors, fonts } from '@/lib/theme';
 
 const ROWS: [string, boolean, boolean][] = [
@@ -18,6 +19,7 @@ const ROWS: [string, boolean, boolean][] = [
 ];
 
 export default function Pro() {
+  useTheme();
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.canvas }} contentContainerStyle={{ paddingBottom: 40 }}>
@@ -58,7 +60,7 @@ export default function Pro() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   hero: { backgroundColor: colors.canvas, paddingHorizontal: 20, paddingBottom: 20, alignItems: 'center' },
   crown: { width: 48, height: 48, borderRadius: 10, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.bold, fontSize: 21, letterSpacing: -0.4, color: colors.text, marginTop: 14 },
@@ -73,4 +75,4 @@ const styles = StyleSheet.create({
   noteText: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, color: colors.ink },
   cta: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 8, backgroundColor: colors.accent, marginHorizontal: 16, marginTop: 20 },
   ctaText: { fontFamily: fonts.bold, fontSize: 15, color: '#fff' },
-});
+}));
